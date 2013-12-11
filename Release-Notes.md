@@ -6,8 +6,6 @@ questions about a particular release, don't hesitate to contact our support team
 # v0.1.0
 Initial Release.
 
-# v0.0.0
-Initial Release.
 
 
 
