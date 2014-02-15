@@ -36,15 +36,75 @@ with the `ShotgunModel` but this is not a requirement.
 
 ## Introduction
 
+The Shotgun Model is a custom QT Model specialized for Shotgun Queries. It uses a disk based cache
+and runs queries asynchronously to Shotgun in the background for performance. In a nutshell, you 
+derive your own model class from it, set up a query, and then hook up your model to a QT View which
+will draw the data. The class contains several callbacks and allows for extensive customization, yet
+tries to shadow and encapuslate a lot of the tedious details. 
+
 <center>
 <img src='model_overview.png' class='drop-shadow'>
 </center>
 
+A hello world style example would look something like this, assuming this code is inside a
+toolkit app:
+
+```python
+
+# Import the shotgun_model module from the shotgun utils framework
+shotgun_model = tank.platform.import_framework("tk-framework-shotgunutils", "shotgun_model") 
+# Set up alias
+ShotgunModel = shotgun_model.ShotgunModel 
+
+# Create our own model class to show all assets grouped by asset type 
+class SgAssetModel(ShotgunModel):
+    
+    def __init__(self, parent, overlay_parent_widget):
+        """
+        Constructor
+        """
+        # we pass in the standard parent to the model. In addition to this we pass
+        # an overlay parent widget. The model will place a spinner on top of this 
+        # whenever it is loading data.
+        ShotgunModel.__init__(self, parent, overlay_parent_widget, download_thumbs=True)
+        
+        # now set up the query we want to make. These are standard shotgun API find parameters
+        entity_type = "Asset"        
+        fields=["code", "sg_description"]
+        order=[]
+        filters = []
+        
+        # set up how we want to group the return data. In our case, we want to have it 
+        # grouped by asset type 
+        grouping = ["sg_asset_type", "code"]
+        
+        # tell the model to set itself up
+        self._load_data("Status", [], ["code"], fields, order)
+        
+        # and tell it to asynchronously update data from shotgun
+        self._refresh_data()
+    
+```
+
+Now that we have a model, we can hook it up to a treeview:
+
+```
+# 
+view = QtGui.QTreeView(parent_obj)
+
+# set up data backend
+model = SgAssetModel(self, view)
+
+# tell the model to pull data from the view
+view.setModel(model)
+
+```
+
+The above code will create a standard QT treeview of all assets in Shotgun. 
+
 ## API Reference
 
 
-
-## Examples
 
 
 
