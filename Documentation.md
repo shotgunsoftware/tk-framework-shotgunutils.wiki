@@ -433,9 +433,25 @@ cached by the ShotgunModel framework.
 
 ## Introduction
 
+QT allows for customization of cell contents inside of its standard view classes through the use of so called
+*delegate* classes, however this can be cumbersome and difficult to get right. In an attempt to simplify the process of 
+view customization, the Shotgun Utils framework contains classes for making it easy to plugin in standard `QWidgets`
+and use these as "brushes" when QT is drawing its views. You can then quickly produce UI in for example the QT designer,
+hook up the data exchange between your model class and the widget in a delegate and quickly have some nice custom 
+looking user interfaces! 
+
 <center>
 <img src='delegate_overview.png' class='drop-shadow'>
 </center>
+
+The principle is that you derive a custom delegate class from the `WidgetDelegate` that is contained in the framework.
+This class contains for simple methods that you need to implement. As part of this you can also control the flow of 
+data from the model into the widget each time it is being drawn, allowing for complex data to be easily passed from 
+Shotgun via the model into your widget.
+
+For consistency, the framework also contains a number of standard widgets. Using these will provide you with a 
+consistent looking set of visual components.
+
 
 ## API Reference
 
