@@ -187,7 +187,7 @@ subclassed themselves. If you do decide to subclass them, carefully ensure that 
 baseclass implementation for correct behaviour.
 
 
-### _load_data()
+### `_load_data()`
 
 This is the main method to use to configure the model. You basically
 pass a specific find query to the model and it will start tracking
@@ -223,7 +223,7 @@ sg_model_obj._load_data( `string` **entity_type**, `list` **filters**, `list` **
 * `string` **order** - Order clause for the Shotgun data. Standard Shotgun API syntax.
 
 
-### _refresh_data
+### `_refresh_data()`
 
 Rebuilds the data in the model to ensure it is up to date.
 This call is asynchronous and will return instantly.
@@ -244,7 +244,7 @@ sg_model_obj._refresh_data()
 
 
 
-### _show_overlay_pixmap
+### `_show_overlay_pixmap()`
 
 Show an overlay status message in the form of a pixmap.
 This is for example useful if a particular query doesn't return any results
@@ -256,7 +256,7 @@ sg_model_obj._show_overlay_pixmap( `QPixmap` **pixmap** )
 * `QPixmap` **pixmap** - QPixmap object containing graphic to show.
 
 
-### _show_overlay_info_message
+### `_show_overlay_info_message()`
 
 Show an overlay status message.
 
@@ -268,7 +268,7 @@ sg_model_obj._show_overlay_info_message( `str` **msg** )
 
 
 
-### _show_overlay_error_message
+### `_show_overlay_error_message()`
 
 Show an overlay error message.
 
@@ -279,7 +279,7 @@ sg_model_obj._show_overlay_error_message( `str` **msg** )
 * `str` **msg** - Message to display.
 
 
-### _request_thumbnail_download
+### `_request_thumbnail_download()`
 
 Request that a thumbnail is downloaded for an item. If a thumbnail is successfully
 retrieved, either from disk (cached) or via shotgun, the method `_populate_thumbnail()`
@@ -317,7 +317,7 @@ These methods are not required to be implemented by deriving classes, but in cas
 to do advanced customization, the below methods provide a lot of flexibility.
 
 
-### _populate_item()
+### `_populate_item()`
 
 Whenever an item is constructed, this methods is called. It allows subclasses to intercept
 the construction of a QStandardItem and add additional metadata or make other changes
@@ -338,7 +338,7 @@ sg_model_obj._populate_item( `QStandardItem` **item**, `dict` **sg_data** )
 
 
 
-### _populate_default_thumbnail()
+### `_populate_default_thumbnail()`
         
 Called whenever an item is originally born, either because a shotgun query returned it
 or because it was loaded as part of a cache load from disk. This method will by default
@@ -361,7 +361,7 @@ sg_model_obj._populate_default_thumbnail( `QStandardItem` **item** )
 
 
 
-### _populate_thumbnail()
+### `_populate_thumbnail()`
 
 Called whenever the real thumbnail for an item exists on disk. The following 
 execution sequence typically happens:
@@ -401,7 +401,7 @@ of the item, but this can be altered by subclassing this method.
         
         
         
-### _before_data_processing()        
+### `_before_data_processing()`        
         
 Called just after data has been retrieved from Shotgun but before any processing
 takes place. This makes it possible for deriving classes to perform summaries, 
@@ -417,7 +417,7 @@ class.
         
 
 
-### _load_external_data()
+### `_load_external_data()`
 
 Called whenever the model needs to be rebuilt from scratch. This is called prior 
 to any shotgun data is added to the model. This makes it possible for deriving classes
