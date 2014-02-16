@@ -125,60 +125,67 @@ types for the asset types. The leaf nodes in this case would be assets.
 
 **Constructor Parameters** 
 
-* `QObject` **parent** - Parent Object
-* `QWidget` **overlay_parent_widget** - A QWidget object on top of which any progress
+* `QObject parent` - Parent Object
+* `QWidget overlay_parent_widget` - A QWidget object on top of which any progress
   overlays will be rendered.
-* `bool` **download_thumbs** - Boolean to indicate if this model should attempt
+* `bool download_thumbs` - Boolean to indicate if this model should attempt
   to download and process thumbnails for the downloaded data.
                                         
 ## Public Methods
 
 These are methods which can be called by external code.    
 
-### destroy()
+### `destroy()`
     
 Call this method prior to destroying this object.
 This will ensure all worker threads etc are stopped.
 The method does not return a value but it is blocking and may
 be slow to execute.
 
+```
 sg_model_obj.destroy()
+```
 
-
-### item_from_entity()
+### `item_from_entity()`
 
 Returns a QStandardItem based on entity type and entity id.
 Returns none if not found.
 
-`QStandardItem` sg_model_obj.item_from_entity( `string` **entity_type**, `int` **entity_id** )
+```
+QStandardItem sg_model_obj.item_from_entity( entity_type, entity_id )
+```
 
 **Parameters & Return Value** 
 
-* `string` **entity_type** - Shotgun entity type to look for.
-* `int` **entity_id** - Shotgun entity id to look for.
+* `string entity_type` - Shotgun entity type to look for.
+* `int entity_id` - Shotgun entity id to look for.
 * **Returns:** `QStandardItem` or `None` if no object could be found.
 
 
 
-### get_filters()
+### `get_filters()`
 
 Returns a list of Shotgun filters representing the given item.
 
-`list` sg_model_obj.get_filters( `QStandardItem` **item** )
+```
+list sg_model_obj.get_filters( item )
+```
 
 **Parameters & Return Value** 
 
-* `QStandardItem` **item** - One of the QStandardItem model items that is associated with this model.
+* `QStandardItem item` - One of the QStandardItem model items that is associated with this model.
 * **Returns:** standard shotgun filter list to repreent that item.
 
 
-### get_entity_type()
+### `get_entity_type()`
 
 Returns the Shotgun Entity type associated with this model.
 
-`str` sg_model_obj.get_entity_type()
+```
+sg_model_obj.get_entity_type()
+```
 
-
+* **Returns:** String representing a Shotgun entity type.
 
 ## Protected methods not meant to be subclassed
 
@@ -199,25 +206,26 @@ substantial amounts of data).
 If you want to refresh the data contained in the model (which you typically
 want to!), call the `_refresh_data()` method.
 
-sg_model_obj._load_data( `string` **entity_type**, `list` **filters**, `list` **hierarchy**, `list` **fields**, `list` **fields**, `list` **order** )
-
+```
+sg_model_obj._load_data( entity_type, filters, hierarchy, fields, fields, order )
+```
 
 **Parameters** 
 
-* `string` **entity_type** - Shotgun entity type to download
-* `string` **filters** - List of Shotgun filters. Standard Shotgun syntax.
-* `string` **hierarchy** - List of grouping fields. These should be names of Shotgun 
+* `str entity_type` - Shotgun entity type to download
+* `str filters` - List of Shotgun filters. Standard Shotgun syntax.
+* `str hierarchy` - List of grouping fields. These should be names of Shotgun 
                           fields. If you for example want to create a list of items,
                           the value `["code"]` will be suitable. This will generate a data
                           model which is flat and where each item's default name is the
                           Shotgun name field. If you want to generate a tree where assets
                           are broken down by asset type, you could instead specify
                           `["sg_asset_type", "code"]`. 
-* `string` **fields** - Fields to retrieve from Shotgun (in addition to the ones specified
+* `str fields` - Fields to retrieve from Shotgun (in addition to the ones specified
                           in the hierarchy parameter). Standard Shotgun API syntax. If you 
                           specify None for this parameter, Shotgun will not be called when
                           the _refresh_data() method is being executed.
-* `string` **order** - Order clause for the Shotgun data. Standard Shotgun API syntax.
+* `str order` - Order clause for the Shotgun data. Standard Shotgun API syntax.
 
 
 ### `_refresh_data()`
@@ -234,8 +242,9 @@ If data has been modified or deleted, a full rebuild is issued, meaning that
 all existing items from the model are removed. This does affect view related 
 states such as selection.
 
+```
 sg_model_obj._refresh_data()
-
+```
 
 
 ### `_show_overlay_pixmap()`
@@ -243,22 +252,26 @@ sg_model_obj._refresh_data()
 Show an overlay status message in the form of a pixmap.
 This is for example useful if a particular query doesn't return any results
 
-sg_model_obj._show_overlay_pixmap( `QPixmap` **pixmap** )
+```
+sg_model_obj._show_overlay_pixmap( pixmap )
+```
 
 **Parameters & Return Value** 
 
-* `QPixmap` **pixmap** - QPixmap object containing graphic to show.
+* `QPixmap pixmap` - QPixmap object containing graphic to show.
 
 
 ### `_show_overlay_info_message()`
 
 Show an overlay status message.
 
-sg_model_obj._show_overlay_info_message( `str` **msg** )
+```
+sg_model_obj._show_overlay_info_message( msg )
+```
 
 **Parameters & Return Value** 
 
-* `str` **msg** - Message to display.
+* `str msg` - Message to display.
 
 
 
@@ -266,11 +279,13 @@ sg_model_obj._show_overlay_info_message( `str` **msg** )
 
 Show an overlay error message.
 
-sg_model_obj._show_overlay_error_message( `str` **msg** )
+```
+sg_model_obj._show_overlay_error_message( msg )
+```
 
 **Parameters & Return Value** 
 
-* `str` **msg** - Message to display.
+* `str msg` - Message to display.
 
 
 ### `_request_thumbnail_download()`
@@ -289,16 +304,18 @@ and standard thumbnails will be automatically downloaded. This method is either 
 for linked thumb fields or if you want to download thumbnails for external model data
 that doesn't come from Shotgun.
 
-sg_model_obj._request_thumbnail_download( `QStandardItem` **item**, `str` **field**, `str` **url**, `str` **entity_type**, `int` **entity_id** )
+```
+sg_model_obj._request_thumbnail_download( item, field, url, entity_type, entity_id )
+````
 
 **Parameters & Return Value** 
 
-* `QStandardItem` **item** - StandardItem to request download for.
-* `str` **field** - Shotgun field where the thumbnail is stored. This is typically 'image' but
+* `QStandardItem item` - StandardItem to request download for.
+* `str field` - Shotgun field where the thumbnail is stored. This is typically 'image' but
   can also for example be 'sg_sequence.Sequence.image'.
-* `str` **url** - Thumbnail url as returned by Shotgun
-* `str` **entity_type** - Shotgun entity type
-* `int` **entity_id** - Shotgun entity id
+* `str url` - Thumbnail url as returned by Shotgun
+* `str entity_type` - Shotgun entity type
+* `int entity_id` - Shotgun entity id
 
 
 
@@ -320,13 +337,15 @@ This is typically used if you retrieve additional fields alongside the standard 
 and you want to put those into various custom data roles. These custom fields on the item
 can later on be picked up by custom (delegate) rendering code in the view.
 
-sg_model_obj._populate_item( `QStandardItem` **item**, `dict` **sg_data** )
+```
+sg_model_obj._populate_item( item, sg_data )
+```
 
 **Parameters & Return Value** 
 
-* `QStandardItem` **item** - QStandardItem that is about to be added to the model. This has been primed
+* `QStandardItem item` - QStandardItem that is about to be added to the model. This has been primed
   with the standard settings that the ShotgunModel handles.
-* `dict` **sg_data** - Shotgun data dictionary that was received from Shotgun given the fields and 
+* `dict sg_data` - Shotgun data dictionary that was received from Shotgun given the fields and 
   other settings specified in `_load_data()`.
 
 
@@ -343,11 +362,13 @@ picked up from local cache if possible). When these real thumbnails arrive, the
 This method can be useful if you want to control both the visual state of an entity which
 does not have a thumbnail in Shotgun and the state before a thumbnail has been downloaded.
         
-sg_model_obj._populate_default_thumbnail( `QStandardItem` **item** )
+```
+sg_model_obj._populate_default_thumbnail( item )
+```
 
 **Parameters & Return Value** 
 
-* `QStandardItem` **item** - QStandardItem that is about to be added to the model. This has been primed
+* `QStandardItem item` - QStandardItem that is about to be added to the model. This has been primed
   with the standard settings that the ShotgunModel handles.
 
 
@@ -380,13 +401,15 @@ with the item. The default implementation will simply set the thumbnail to be ic
 of the item, but this can be altered by subclassing this method.
 
 
-`Template` sg_model_obj._populate_thumbnail( `QStandardItem` **item**, `str` **field**, `str` **path** )
+```
+sg_model_obj._populate_thumbnail( item, field, path )
+```
 
 **Parameters & Return Value** 
 
-* `QStandardItem` **item** - QStandardItem which is associated with the given thumbnail
-* `string` **field** - The Shotgun field which the thumbnail is associated with.
-* `string` **path** - A path on disk to the thumbnail. This is a file in jpeg format.
+* `QStandardItem item` - QStandardItem which is associated with the given thumbnail
+* `string field` - The Shotgun field which the thumbnail is associated with.
+* `string path` - A path on disk to the thumbnail. This is a file in jpeg format.
 
         
         
@@ -398,11 +421,13 @@ takes place. This makes it possible for deriving classes to perform summaries,
 calculations and other manipulations of the data before it is passed on to the model
 class. 
                 
-`list` sg_model_obj._before_data_processing( `list` **sg_data_list** )
+```
+sg_model_obj._before_data_processing( sg_data_list )
+```
 
 **Parameters & Return Value** 
 
-* `list` **sg_data_list** - list of shotgun dictionaries, as retunrned by the find() call.
+* `list sg_data_list` - list of shotgun dictionaries, as retunrned by the find() call.
 * **Returns:** Should return a list of shotgun dictionaries, on the same form as the input.
         
 
@@ -414,11 +439,13 @@ to any shotgun data is added to the model. This makes it possible for deriving c
 to add custom data to the model in a very flexible fashion. Such data will not be 
 cached by the ShotgunModel framework.
 
-`list` sg_model_obj._load_external_data()
+```
+sg_model_obj._load_external_data()
+```
 
 **Parameters & Return Value** 
 
-* **Returns:** A list of QStandardItem objects.
+* **Returns:** A list of `QStandardItem` objects.
 
 
 
@@ -431,7 +458,6 @@ cached by the ShotgunModel framework.
 
 # Widget Delegate and Standard Widgets
 
-## Introduction
 
 QT allows for customization of cell contents inside of its standard view classes through the use of so called
 *delegate* classes, however this can be cumbersome and difficult to get right. In an attempt to simplify the process of 
@@ -453,9 +479,181 @@ For consistency, the framework also contains a number of standard widgets. Using
 consistent looking set of visual components.
 
 
-## API Reference
+The following example shows some of the basic around using this delegate class with the Shotgun Model.
+
+```python
+
+# import the shotgun_model and view modules from the shotgun utils framework
+shotgun_model = tank.platform.import_framework("tk-framework-shotgunutils", "shotgun_model")
+shotgun_view = tank.platform.import_framework("tk-framework-shotgunutils", "shotgun_view")
 
 
-## Examples
+class SgPublishHistoryDelegate(shotgun_view.WidgetDelegate):
+    """
+    Show a list of publishes in a list view.
+    """
+
+    def __init__(self, view, status_model, action_manager):
+        shotgun_view.WidgetDelegate.__init__(self, view)
+        self._status_model = status_model
+        self._action_manager = action_manager
+        
+    def _create_widget(self, parent):
+        """
+        Widget factory as required by base class
+        """
+        return shotgun_view.ListWidget(parent)
+    
+    def _on_before_selection(self, widget, model_index, style_options):
+        """
+        Called when the associated widget is being set up. Initialize
+        things that shall persist, for example action menu items.
+        """
+        # do std drawing first
+        self._on_before_paint(widget, model_index, style_options)        
+        widget.set_selected(True)
+        
+        # set up the menu
+        sg_item = model_index.data(shotgun_model.ShotgunModel.SG_DATA_ROLE)
+        widget.set_actions( self._action_manager.get_actions_for_publish(sg_item) )            
+    
+    
+    def _on_before_paint(self, widget, model_index, style_options):
+        """
+        Called by the base class when the associated widget should be
+        painted in the view.
+        """        
+        icon = model_index.data(QtCore.Qt.DecorationRole)
+        thumb = icon.pixmap(512)
+        widget.set_thumbnail(thumb)
+        
+        # fill in the rest of the widget based on the raw sg data
+        # this is not totally clean separation of concerns, but
+        # introduces a coupling between the delegate and the model.
+        # but I guess that's inevitable here...
+        
+        sg_item = model_index.data(shotgun_model.ShotgunModel.SG_DATA_ROLE)
+
+        if sg_item.get("version_number") is None:
+            version_str = "No Version"
+        else:
+            version_str = "Version %03d" % sg_item.get("version_number")
+            
+        if sg_item.get("created_at") is None:
+            created_str = "Undefined"
+        else:
+            created_str = sg_item.get("created_at")#.strftime('%Y-%m-%d %H:%M:%S')
+            
+        # set the little description bit next to the artist icon
+        if sg_item.get("description") is None:
+            desc_str = "No Description Given"
+        else:
+            desc_str = sg_item.get("description")
+        
+        if sg_item.get("created_by") is None:
+            author_str = "Unspecified User"
+        else:
+            author_str = "%s" % sg_item.get("created_by").get("name")
+
+        header_str = "<b>%s</b>" % (version_str)
+        body_str = "<b>%s</b> &mdash; %s<br><br><small>%s</small>" % (author_str, desc_str, created_str)
+        widget.set_text(header_str, body_str)
+        
+        
+    def sizeHint(self, style_options, model_index):
+        """
+        Base the size on the icon size property of the view
+        """
+        return shotgun_view.ListWidget.calculate_size()
+             
+
+
+```
+
+The next section contains the detailed API reference for the delegate system.
+
+
+
+
+# Class WidgetDelegate API Reference
+
+Convenience wrapper that makes it straight forward to use
+widgets inside of delegates.
+This class is basically an adapter which lets you connect a 
+view (`QAbstractItemView`) with a `QWidget` of choice. This widget
+is used to "paint" the view when it is being rendered. 
+This class can be used in conjunction with the various widgets found
+as part of the framework module (for example list_widget and thumb_widget).
+You use this class by subclassing it and implementing the three methods
+`_create_widget()`, `_on_before_paint()`, `_on_before_selection()` and `sizeHint()`.
+
+Note! In order for this class to handle selection correctly, it needs to be 
+attached to the view *after* the model has been attached. (This is to ensure that it 
+is able to obtain the view's selection model correctly.)
+
+**Constructor Parameters** 
+
+* `QWidget view** - The view upon which the delegate should operate.
+
+
+## `_create_widget()`
+
+This needs to be implemented by any deriving classes.
+Should return a `QWidget` that will be used when grid cells are drawn.
+
+
+
+    def _create_widget(self, parent):
+        """
+        
+        :param parent: QWidget to parent the widget to
+        :returns: QWidget that will be used to paint grid cells in the view. 
+        """
+
+## `_on_before_paint()`
+
+This needs to be implemented by any deriving classes.
+This is called just before a cell is painted. This method should configure values
+on the widget (such as labels, thumbnails etc) based on the data contained
+in the model index parameter which is being passed.
+
+
+
+    
+    def _on_before_paint(self, widget, model_index, style_options):
+        """
+        :param widget: The QWidget (constructed in _create_widget()) which will 
+                       be used to paint the cell. 
+        :param model_index: QModelIndex object representing the data of the object that is 
+                            about to be drawn.
+        :param style_options: QStyleOptionViewItem object containing specifics about the 
+                              view related state of the cell.
+        
+        """
+
+
+## `_on_before_selection()`
+
+This needs to be implemented by any deriving classes.
+This method is called just before a cell is selected. This method should 
+configure values on the widget (such as labels, thumbnails etc) based on the 
+data contained in the model index parameter which is being passed.
+
+
+            
+    def _on_before_selection(self, widget, model_index, style_options):
+        """
+        
+        :param widget: The QWidget (constructed in _create_widget()) which will 
+                       be used to paint the cell. 
+        :param model_index: QModelIndex object representing the data of the object that is 
+                            about to be drawn.
+        :param style_options: QStyleOptionViewItem object containing specifics about the 
+                              view related state of the cell.
+        """
+
+
+
+
 
 
