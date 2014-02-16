@@ -568,43 +568,45 @@ is able to obtain the view's selection model correctly.)
 * `QWidget view** - The view upon which the delegate should operate.
 
 
-## _create_widget()
+## delegate_obj.\_create_widget()
 
 This needs to be implemented by any deriving classes.
 Should return a `QWidget` that will be used when grid cells are drawn.
-
-
-
-    def _create_widget(self, parent):
-        """
         
-        :param parent: QWidget to parent the widget to
-        :returns: QWidget that will be used to paint grid cells in the view. 
-        """
+```
+delegate_obj._create_widget( parent )
+```
 
-## `_on_before_paint()`
+**Parameters & Return Value** 
+
+* `QWidget parent` - QWidget to parent the widget to.
+* **Returns:** QWidget that will be used to paint grid cells in the view.
+        
+        
+
+## delegate_obj.\_on_before_paint()
 
 This needs to be implemented by any deriving classes.
 This is called just before a cell is painted. This method should configure values
 on the widget (such as labels, thumbnails etc) based on the data contained
 in the model index parameter which is being passed.
-
-
-
-    
-    def _on_before_paint(self, widget, model_index, style_options):
-        """
-        :param widget: The QWidget (constructed in _create_widget()) which will 
-                       be used to paint the cell. 
-        :param model_index: QModelIndex object representing the data of the object that is 
-                            about to be drawn.
-        :param style_options: QStyleOptionViewItem object containing specifics about the 
-                              view related state of the cell.
         
-        """
+```
+delegate_obj._on_before_paint( widget, model_index, style_options )
+```
+
+**Parameters & Return Value** 
+
+* `QWidget widget` - The QWidget (constructed in `_create_widget()`) which will 
+  be used to paint the cell.
+* `QModelIndex index` - QModelIndex object representing the data of the object that is about to be drawn.
+* `QStyleOptionViewItem style_options` - QStyleOptionViewItem object containing specifics about the 
+  view related state of the cell.
+        
+        
 
 
-## `_on_before_selection()`
+## delegate_obj.\_on_before_selection()
 
 This needs to be implemented by any deriving classes.
 This method is called just before a cell is selected. This method should 
@@ -612,18 +614,17 @@ configure values on the widget (such as labels, thumbnails etc) based on the
 data contained in the model index parameter which is being passed.
 
 
-            
-    def _on_before_selection(self, widget, model_index, style_options):
-        """
-        
-        :param widget: The QWidget (constructed in _create_widget()) which will 
-                       be used to paint the cell. 
-        :param model_index: QModelIndex object representing the data of the object that is 
-                            about to be drawn.
-        :param style_options: QStyleOptionViewItem object containing specifics about the 
-                              view related state of the cell.
-        """
+```
+delegate_obj._on_before_selection( widget, model_index, style_options )
+```
 
+**Parameters & Return Value**
+
+* `QWidget widget` - The QWidget (constructed in `_create_widget()`) which will 
+  be used to paint the cell.
+* `QModelIndex index` - QModelIndex object representing the data of the object that is about to be drawn.
+* `QStyleOptionViewItem style_options` - QStyleOptionViewItem object containing specifics about the 
+  view related state of the cell.
 
 
 
