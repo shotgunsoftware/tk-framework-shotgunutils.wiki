@@ -200,7 +200,7 @@ this will be immediately loaded (this operation is very fast even for
 substantial amounts of data). 
 
 If you want to refresh the data contained in the model (which you typically
-want to!), call the _refresh_data() method.
+want to!), call the `_refresh_data()` method.
 
 sg_model_obj._load_data( `string` **entity_type**, `list` **filters**, `list` **hierarchy**, `list` **fields**, `list` **fields**, `list` **order** )
 
@@ -225,121 +225,87 @@ sg_model_obj._load_data( `string` **entity_type**, `list` **filters**, `list` **
 
 ### _refresh_data
 
-`Template` sg_model_obj.template_from_path( `string` **input_path** )
+Rebuilds the data in the model to ensure it is up to date.
+This call is asynchronous and will return instantly.
+The update will be applied whenever the data from Shotgun is returned.
 
-**Parameters & Return Value** 
+If the model is empty (no cached data), a spinner is shown. If cached
+data is available, the update happens silently in the background.
 
-* `string` **input_path** - The file path to try to find a template for.
-* **Returns:** a Template Object.
-* **Returns:** `None` if no object could be found.
+If data has been added, this will be injected into the existing structure.
+In this case, the rest of the model is intact, meaning that also selections 
+and other view related states are unaffected.
 
+If data has been modified or deleted, a full rebuild is issued, meaning that
+all existing items from the model are removed. This does affect view related 
+states such as selection.
 
-    def _refresh_data(self):
-        """
-        Rebuilds the data in the model to ensure it is up to date.
-        This call is asynchronous and will return instantly.
-        The update will be applied whenever the data from Shotgun is returned.
-        
-        If the model is empty (no cached data), a spinner is shown. If cached
-        data is available, the update happens silently in the background.
-        
-        If data has been added, this will be injected into the existing structure.
-        In this case, the rest of the model is intact, meaning that also selections 
-        and other view related states are unaffected.
-        
-        If data has been modified or deleted, a full rebuild is issued, meaning that
-        all existing items from the model are removed. This does affect view related 
-        states such as selection.
-        """
+sg_model_obj._refresh_data()
+
 
 
 ### _show_overlay_pixmap
 
-`Template` sg_model_obj.template_from_path( `string` **input_path** )
+Show an overlay status message in the form of a pixmap.
+This is for example useful if a particular query doesn't return any results
+
+sg_model_obj._show_overlay_pixmap( `QPixmap` **pixmap** )
 
 **Parameters & Return Value** 
 
-* `string` **input_path** - The file path to try to find a template for.
-* **Returns:** a Template Object.
-* **Returns:** `None` if no object could be found.
-
-
-    def _show_overlay_pixmap(self, pixmap):
-        """
-        Show an overlay status message in the form of a pixmap.
-        This is for example useful if a particular query doesn't return any results
-        
-        :param pixmap: QPixmap object containing graphic to show.
-        """
+* `QPixmap` **pixmap** - QPixmap object containing graphic to show.
 
 
 ### _show_overlay_info_message
 
-`Template` sg_model_obj.template_from_path( `string` **input_path** )
+Show an overlay status message.
+
+sg_model_obj._show_overlay_info_message( `str` **msg** )
 
 **Parameters & Return Value** 
 
-* `string` **input_path** - The file path to try to find a template for.
-* **Returns:** a Template Object.
-* **Returns:** `None` if no object could be found.
+* `str` **msg** - Message to display.
 
-    def _show_overlay_info_message(self, msg):
-        """
-        Show an overlay status message.
-        
-        :param msg: message to display
-        """
+
 
 ### _show_overlay_error_message
 
-`Template` sg_model_obj.template_from_path( `string` **input_path** )
+Show an overlay error message.
+
+sg_model_obj._show_overlay_error_message( `str` **msg** )
 
 **Parameters & Return Value** 
 
-* `string` **input_path** - The file path to try to find a template for.
-* **Returns:** a Template Object.
-* **Returns:** `None` if no object could be found.
-        
-    def _show_overlay_error_message(self, msg):
-        """
-        Show an overlay error message.
-        
-        :param msg: error message to display
-        """
+* `str` **msg** - Message to display.
+
 
 ### _request_thumbnail_download
 
-`Template` sg_model_obj.template_from_path( `string` **input_path** )
+Request that a thumbnail is downloaded for an item. If a thumbnail is successfully
+retrieved, either from disk (cached) or via shotgun, the method `_populate_thumbnail()`
+will be called. If you want to control exactly how your shotgun thumbnail is 
+to appear in the UI, you can subclass this method. For example, you can subclass
+this method and perform image composition prior to the image being added to 
+the item object.
+
+Note: This is an advanced method which you can use if you want to load thumbnail 
+data other than the standard 'image' field. If that's what you need, simply make
+sure that you set the `download_thumbs` parameter to true when you create the model
+and standard thumbnails will be automatically downloaded. This method is either used
+for linked thumb fields or if you want to download thumbnails for external model data
+that doesn't come from Shotgun.
+
+sg_model_obj._request_thumbnail_download( `QStandardItem` **item**, `str` **field**, `str` **url**, `str` **entity_type**, `int` **entity_id** )
 
 **Parameters & Return Value** 
 
-* `string` **input_path** - The file path to try to find a template for.
-* **Returns:** a Template Object.
-* **Returns:** `None` if no object could be found.
+* `QStandardItem` **item** - StandardItem to request download for.
+* `str` **field** - Shotgun field where the thumbnail is stored. This is typically 'image' but
+  can also for example be 'sg_sequence.Sequence.image'.
+* `str` **url** - Thumbnail url as returned by Shotgun
+* `str` **entity_type** - Shotgun entity type
+* `int` **entity_id** - Shotgun entity id
 
-    def _request_thumbnail_download(self, item, field, url, entity_type, entity_id):
-        """
-        Request that a thumbnail is downloaded for an item. If a thumbnail is successfully
-        retrieved, either from disk (cached) or via shotgun, the method _populate_thumbnail()
-        will be called. If you want to control exactly how your shotgun thumbnail is 
-        to appear in the UI, you can subclass this method. For example, you can subclass
-        this method and perform image composition prior to the image being added to 
-        the item object.
-        
-        Note: This is an advanced method which you can use if you want to load thumbnail 
-        data other than the standard 'image' field. If that's what you need, simply make
-        sure that you set the download_thumbs parameter to true when you create the model
-        and standard thumbnails will be automatically downloaded. This method is either used
-        for linked thumb fields or if you want to download thumbnails for external model data
-        that doesn't come from Shotgun.
-        
-        :param item: QStandardItem which belongs to this model
-        :param field: Shotgun field where the thumbnail is stored. This is typically 'image' but
-                      can also for example be 'sg_sequence.Sequence.image'.
-        :param url: thumbnail url
-        :param entity_type: Shotgun entity type
-        :param entity_id: Shotgun entity id 
-        """
 
 
 
@@ -347,161 +313,122 @@ sg_model_obj._load_data( `string` **entity_type**, `list` **filters**, `list` **
 
 ## Protected methods to be implemented by subclasses
 
+These methods are not required to be implemented by deriving classes, but in case you need
+to do advanced customization, the below methods provide a lot of flexibility.
+
 
 ### _populate_item()
 
-`Template` sg_model_obj.template_from_path( `string` **input_path** )
+Whenever an item is constructed, this methods is called. It allows subclasses to intercept
+the construction of a QStandardItem and add additional metadata or make other changes
+that may be useful. Nothing needs to be returned.
+
+This is typically used if you retrieve additional fields alongside the standard "name" field
+and you want to put those into various custom data roles. These custom fields on the item
+can later on be picked up by custom (delegate) rendering code in the view.
+
+sg_model_obj._populate_item( `QStandardItem` **item**, `dict` **sg_data** )
 
 **Parameters & Return Value** 
 
-* `string` **input_path** - The file path to try to find a template for.
-* **Returns:** a Template Object.
-* **Returns:** `None` if no object could be found.
+* `QStandardItem` **item** - QStandardItem that is about to be added to the model. This has been primed
+  with the standard settings that the ShotgunModel handles.
+* `dict` **sg_data** - Shotgun data dictionary that was received from Shotgun given the fields and 
+  other settings specified in `_load_data()`.
 
-
-    def _populate_item(self, item, sg_data):
-        """
-        Whenever an item is constructed, this methods is called. It allows subclasses to intercept
-        the construction of a QStandardItem and add additional metadata or make other changes
-        that may be useful. Nothing needs to be returned.
-        
-        This is typically used if you retrieve additional fields alongside the standard "name" field
-        and you want to put those into various custom data roles. These custom fields on the item
-        can later on be picked up by custom (delegate) rendering code in the view.
-        
-        :param item: QStandardItem that is about to be added to the model. This has been primed
-                     with the standard settings that the ShotgunModel handles.
-        :param sg_data: Shotgun data dictionary that was received from Shotgun given the fields
-                        and other settings specified in _load_data()
-        """
 
 
 ### _populate_default_thumbnail()
         
+Called whenever an item is originally born, either because a shotgun query returned it
+or because it was loaded as part of a cache load from disk. This method will by default
+set up all brand new fresh items with an empty thumbail.
+
+Later on, if the model was instantiated with the `download_thumbs` parameter set to `True`,
+the standard 'image' field thumbnail will be automatically downloaded for all items (or
+picked up from local cache if possible). When these real thumbnails arrive, the
+`_populate_thumbnail()` method will be called.
+
+This method can be useful if you want to control both the visual state of an entity which
+does not have a thumbnail in Shotgun and the state before a thumbnail has been downloaded.
         
-`Template` sg_model_obj.template_from_path( `string` **input_path** )
+sg_model_obj._populate_default_thumbnail( `QStandardItem` **item** )
 
 **Parameters & Return Value** 
 
-* `string` **input_path** - The file path to try to find a template for.
-* **Returns:** a Template Object.
-* **Returns:** `None` if no object could be found.
-        
-    def _populate_default_thumbnail(self, item):
-        """
-        Called whenever an item is originally born, either because a shotgun query returned it
-        or because it was loaded as part of a cache load from disk. This method will by default
-        set up all brand new fresh items with an empty thumbail.
-        
-        Later on, if the model was instantiated with the download_thumbs parameter set to True,
-        the standard 'image' field thumbnail will be automatically downloaded for all items (or
-        picked up from local cache if possible). When these real thumbnails arrive, the
-        _populate_thumbnail() method will be called.
-        
-        This method can be useful if you want to control both the visual state of an entity which
-        does not have a thumbnail in Shotgun and the state before a thumbnail has been downloaded.
-        
-        :param item: QStandardItem that is about to be added to the model. This has been primed
-                     with the standard settings that the ShotgunModel handles.        
-        """
-        # the default implementation ensures that the icon is cleared
-        # this is because when the items are serialized to disk, they seem
-        # to store a low res version of the icons, so if the icon isn't cleared
-        # it usually shows up as a not-very-looking low res version of the real
-        # thumbnail.
-        item.setIcon(QtGui.QIcon())
+* `QStandardItem` **item** - QStandardItem that is about to be added to the model. This has been primed
+  with the standard settings that the ShotgunModel handles.
+
+
 
 ### _populate_thumbnail()
 
-`Template` sg_model_obj.template_from_path( `string` **input_path** )
+Called whenever the real thumbnail for an item exists on disk. The following 
+execution sequence typically happens:
+
+- `QStandardItem` is created, either through a cache load from disk or 
+  from a payload coming from the Shogun API.
+- After the item has been set up with its associated Shotgun data, 
+  `_populate_default_thumbnail()` is called to set up a default thumbnail.
+  This will provide an empty thumbnail by default but can be subclassed.
+- The model will now start looking for the real thumbail.
+  - If the thumbnail is already cached on disk, `_populate_thumbnai()` is
+    called very soon.
+  - If there isn't a thumbnail associated, `_populate_thumbnail()` will not
+    be called.
+  - If there isn't a thumbnail cached, the model will asynchronously download
+    the thumbnail from Shotgun and then (after some time) call `_populate_thumbnail()`.
+
+This method will be called for standard thumbnails if the model has been 
+instantiated with the download_thumbs flag set to be true. It will be called for 
+items which are associated with shotgun entities (in a tree data layout, this is typically 
+leaf nodes). It will also be called once the data requested via `_request_thumbnail_download()`
+arrives.
+
+This method makes it possible to control how the thumbnail is applied and associated
+with the item. The default implementation will simply set the thumbnail to be icon
+of the item, but this can be altered by subclassing this method.
+
+
+`Template` sg_model_obj._populate_thumbnail( `QStandardItem` **item**, `str` **field**, `str` **path** )
 
 **Parameters & Return Value** 
 
-* `string` **input_path** - The file path to try to find a template for.
-* **Returns:** a Template Object.
-* **Returns:** `None` if no object could be found.
+* `QStandardItem` **item** - QStandardItem which is associated with the given thumbnail
+* `string` **field** - The Shotgun field which the thumbnail is associated with.
+* `string` **path** - A path on disk to the thumbnail. This is a file in jpeg format.
 
-    def _populate_thumbnail(self, item, field, path):
-        """
-        Called whenever the real thumbnail for an item exists on disk. The following 
-        execution sequence typically happens:
         
-        - QStandardItem is created, either through a cache load from disk or 
-          from a payload coming from the Shogun API.
-        - After the item has been set up with its associated Shotgun data, 
-          _populate_default_thumbnail() is called to set up a default thumbnail.
-          This will provide an empty thumbnail by default but can be subclassed.
-        - The model will now start looking for the real thumbail.
-          - If the thumbnail is already cached on disk, _populate_thumbnai() is
-            called very soon.
-          - If there isn't a thumbnail associated, _populate_thumbnail() will not
-            be called.
-          - If there isn't a thumbnail cached, the model will asynchronously download
-            the thumbnail from Shotgun and then (after some time) call _populate_thumbnail().
         
-        This method will be called for standard thumbnails if the model has been 
-        instantiated with the download_thumbs flag set to be true. It will be called for 
-        items which are associated with shotgun entities (in a tree data layout, this is typically 
-        leaf nodes). It will also be called once the data requested via _request_thumbnail_download()
-        arrives.
-        
-        This method makes it possible to control how the thumbnail is applied and associated
-        with the item. The default implementation will simply set the thumbnail to be icon
-        of the item, but this can be altered by subclassing this method.
-        
-        :param item: QStandardItem which is associated with the given thumbnail
-        :param field: The Shotgun field which the thumbnail is associated with.
-        :param path: A path on disk to the thumbnail. This is a file in jpeg format.
-        """
-        # the default implementation sets the icon
-        thumb = QtGui.QPixmap(path)
-        item.setIcon(thumb)
         
 ### _before_data_processing()        
         
-        
-`Template` sg_model_obj.template_from_path( `string` **input_path** )
+Called just after data has been retrieved from Shotgun but before any processing
+takes place. This makes it possible for deriving classes to perform summaries, 
+calculations and other manipulations of the data before it is passed on to the model
+class. 
+                
+`list` sg_model_obj._before_data_processing( `list` **sg_data_list** )
 
 **Parameters & Return Value** 
 
-* `string` **input_path** - The file path to try to find a template for.
-* **Returns:** a Template Object.
-* **Returns:** `None` if no object could be found.
+* `list` **sg_data_list** - list of shotgun dictionaries, as retunrned by the find() call.
+* **Returns:** Should return a list of shotgun dictionaries, on the same form as the input.
         
-    def _before_data_processing(self, sg_data_list):
-        """
-        Called just after data has been retrieved from Shotgun but before any processing
-        takes place. This makes it possible for deriving classes to perform summaries, 
-        calculations and other manipulations of the data before it is passed on to the model
-        class. 
-        
-        :param sg_data_list: list of shotgun dictionaries, as retunrned by the find() call.
-        :returns: should return a list of shotgun dictionaries, on the same form as the input.
-        """
-        # default implementation is a passthrough
-        return sg_data_list
+
 
 ### _load_external_data()
 
-`Template` sg_model_obj.template_from_path( `string` **input_path** )
+Called whenever the model needs to be rebuilt from scratch. This is called prior 
+to any shotgun data is added to the model. This makes it possible for deriving classes
+to add custom data to the model in a very flexible fashion. Such data will not be 
+cached by the ShotgunModel framework.
+
+`list` sg_model_obj._load_external_data()
 
 **Parameters & Return Value** 
 
-* `string` **input_path** - The file path to try to find a template for.
-* **Returns:** a Template Object.
-* **Returns:** `None` if no object could be found.
-
-
-    def _load_external_data(self):
-        """
-        Called whenever the model needs to be rebuilt from scratch. This is called prior 
-        to any shotgun data is added to the model. This makes it possible for deriving classes
-        to add custom data to the model in a very flexible fashion. Such data will not be 
-        cached by the ShotgunModel framework.
-        
-        :returns: list of QStandardItems
-        """
-        pass
+* **Returns:** A list of QStandardItem objects.
 
 
 
