@@ -569,7 +569,7 @@ is able to obtain the view's selection model correctly.)
 
 **Constructor Parameters** 
 
-* `QWidget view** - The view upon which the delegate should operate.
+* `QWidget view` - The view upon which the delegate should operate.
 
 
 ## delegate_obj.\_create_widget()
