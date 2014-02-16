@@ -192,13 +192,10 @@ baseclass implementation for correct behaviour.
 This is the main method to use to configure the model. You basically
 pass a specific find query to the model and it will start tracking
 this particular set of filter and hierarchy parameters.
-
 Any existing data in contained in the model will be cleared.
-
 This method will not call the Shotgun API. If cached data is available,
 this will be immediately loaded (this operation is very fast even for 
 substantial amounts of data). 
-
 If you want to refresh the data contained in the model (which you typically
 want to!), call the `_refresh_data()` method.
 
@@ -228,14 +225,11 @@ sg_model_obj._load_data( `string` **entity_type**, `list` **filters**, `list` **
 Rebuilds the data in the model to ensure it is up to date.
 This call is asynchronous and will return instantly.
 The update will be applied whenever the data from Shotgun is returned.
-
 If the model is empty (no cached data), a spinner is shown. If cached
 data is available, the update happens silently in the background.
-
 If data has been added, this will be injected into the existing structure.
 In this case, the rest of the model is intact, meaning that also selections 
 and other view related states are unaffected.
-
 If data has been modified or deleted, a full rebuild is issued, meaning that
 all existing items from the model are removed. This does affect view related 
 states such as selection.
@@ -322,7 +316,6 @@ to do advanced customization, the below methods provide a lot of flexibility.
 Whenever an item is constructed, this methods is called. It allows subclasses to intercept
 the construction of a QStandardItem and add additional metadata or make other changes
 that may be useful. Nothing needs to be returned.
-
 This is typically used if you retrieve additional fields alongside the standard "name" field
 and you want to put those into various custom data roles. These custom fields on the item
 can later on be picked up by custom (delegate) rendering code in the view.
@@ -343,12 +336,10 @@ sg_model_obj._populate_item( `QStandardItem` **item**, `dict` **sg_data** )
 Called whenever an item is originally born, either because a shotgun query returned it
 or because it was loaded as part of a cache load from disk. This method will by default
 set up all brand new fresh items with an empty thumbail.
-
 Later on, if the model was instantiated with the `download_thumbs` parameter set to `True`,
 the standard 'image' field thumbnail will be automatically downloaded for all items (or
 picked up from local cache if possible). When these real thumbnails arrive, the
 `_populate_thumbnail()` method will be called.
-
 This method can be useful if you want to control both the visual state of an entity which
 does not have a thumbnail in Shotgun and the state before a thumbnail has been downloaded.
         
@@ -384,7 +375,6 @@ instantiated with the download_thumbs flag set to be true. It will be called for
 items which are associated with shotgun entities (in a tree data layout, this is typically 
 leaf nodes). It will also be called once the data requested via `_request_thumbnail_download()`
 arrives.
-
 This method makes it possible to control how the thumbnail is applied and associated
 with the item. The default implementation will simply set the thumbnail to be icon
 of the item, but this can be altered by subclassing this method.
