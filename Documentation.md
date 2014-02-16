@@ -194,7 +194,7 @@ subclassed themselves. If you do decide to subclass them, carefully ensure that 
 baseclass implementation for correct behaviour.
 
 
-### sg_model_obj._load_data()
+### <b>_load_data()</b>
 
 This is the main method to use to configure the model. You basically
 pass a specific find query to the model and it will start tracking
@@ -488,77 +488,51 @@ shotgun_model = tank.platform.import_framework("tk-framework-shotgunutils", "sho
 shotgun_view = tank.platform.import_framework("tk-framework-shotgunutils", "shotgun_view")
 
 
-class SgPublishHistoryDelegate(shotgun_view.WidgetDelegate):
+class ExampleDelegate(shotgun_view.WidgetDelegate):
     """
-    Show a list of publishes in a list view.
+    Shows an example how to use a shotgun_view.ListWidget in a std view.
     """
 
-    def __init__(self, view, status_model, action_manager):
+    def __init__(self, view):
+        """
+        Constructor
+        """
         shotgun_view.WidgetDelegate.__init__(self, view)
-        self._status_model = status_model
-        self._action_manager = action_manager
         
     def _create_widget(self, parent):
         """
-        Widget factory as required by base class
+        Returns the widget to be used when creating items
         """
         return shotgun_view.ListWidget(parent)
     
     def _on_before_selection(self, widget, model_index, style_options):
         """
-        Called when the associated widget is being set up. Initialize
-        things that shall persist, for example action menu items.
+        Called when a cell is being selected.
         """
         # do std drawing first
         self._on_before_paint(widget, model_index, style_options)        
-        widget.set_selected(True)
-        
-        # set up the menu
-        sg_item = model_index.data(shotgun_model.ShotgunModel.SG_DATA_ROLE)
-        widget.set_actions( self._action_manager.get_actions_for_publish(sg_item) )            
-    
+        widget.set_selected(True)        
     
     def _on_before_paint(self, widget, model_index, style_options):
         """
-        Called by the base class when the associated widget should be
-        painted in the view.
+        Called when a cell is being painted.
         """        
         icon = model_index.data(QtCore.Qt.DecorationRole)
         thumb = icon.pixmap(512)
         widget.set_thumbnail(thumb)
-        
-        # fill in the rest of the widget based on the raw sg data
-        # this is not totally clean separation of concerns, but
-        # introduces a coupling between the delegate and the model.
-        # but I guess that's inevitable here...
-        
+
+        # get the shotgun query data for this model item        
         sg_item = model_index.data(shotgun_model.ShotgunModel.SG_DATA_ROLE)
 
-        if sg_item.get("version_number") is None:
-            version_str = "No Version"
-        else:
-            version_str = "Version %03d" % sg_item.get("version_number")
-            
-        if sg_item.get("created_at") is None:
-            created_str = "Undefined"
-        else:
-            created_str = sg_item.get("created_at")#.strftime('%Y-%m-%d %H:%M:%S')
-            
-        # set the little description bit next to the artist icon
-        if sg_item.get("description") is None:
-            desc_str = "No Description Given"
-        else:
-            desc_str = sg_item.get("description")
+        # get values and populate widget
+        version_str = "Version %03d" % sg_item.get("version_number")            
+        created_str = sg_item.get("created_at")            
+        desc_str = sg_item.get("description")        
+        author_str = "%s" % sg_item.get("created_by").get("name")
         
-        if sg_item.get("created_by") is None:
-            author_str = "Unspecified User"
-        else:
-            author_str = "%s" % sg_item.get("created_by").get("name")
-
         header_str = "<b>%s</b>" % (version_str)
         body_str = "<b>%s</b> &mdash; %s<br><br><small>%s</small>" % (author_str, desc_str, created_str)
         widget.set_text(header_str, body_str)
-        
         
     def sizeHint(self, style_options, model_index):
         """
@@ -566,8 +540,6 @@ class SgPublishHistoryDelegate(shotgun_view.WidgetDelegate):
         """
         return shotgun_view.ListWidget.calculate_size()
              
-
-
 ```
 
 The next section contains the detailed API reference for the delegate system.
@@ -596,7 +568,7 @@ is able to obtain the view's selection model correctly.)
 * `QWidget view** - The view upon which the delegate should operate.
 
 
-## `_create_widget()`
+## _create_widget()
 
 This needs to be implemented by any deriving classes.
 Should return a `QWidget` that will be used when grid cells are drawn.
