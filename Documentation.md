@@ -123,13 +123,21 @@ parameter which works just like the Shotgun grouping. For example, if you pull
 in assets grouped by asset type, you get a tree of data with intermediate data
 types for the asset types. The leaf nodes in this case would be assets.
 
+```
+ShotgunModel(parent, overlay_parent_widget, download_thumbs=True, schema_generation=0):
+```
+
 **Constructor Parameters** 
 
 * `QObject parent` - Parent Object
 * `QWidget overlay_parent_widget` - A QWidget object on top of which any progress
   overlays will be rendered.
 * `bool download_thumbs` - Boolean to indicate if this model should attempt
-  to download and process thumbnails for the downloaded data.
+  to download and process thumbnails (via the `image` field) for the downloaded data.
+* `int schema_generation` - Indication of which generation of the data format should
+  be anticipated from cache files. If you are making any changes to any custom data
+  stored on the items managed by the model, you need to increment this number in order
+  to invalidate old cache files.
                                         
 ## Public Methods
 
