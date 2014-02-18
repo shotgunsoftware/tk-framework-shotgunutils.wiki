@@ -646,9 +646,9 @@ delegate_obj._on_before_selection( widget, model_index, style_options )
 
 
 
-# Class ListWidget API Reference
+# Class ListWidget and ThumbWidget API Reference
 
-The `ListWidget` class is a simple standard building blocks that you can use in your views to 
+The `ListWidget` and `ThumbWidget` classes are simple standard building blocks that you can use in your views to 
 present lists with thumbnails and action menus. They are suitable for horizontally scrolling
 collections of tiems such as Shots, Assets or Notes.
 
@@ -717,93 +717,6 @@ widget_obj.calculate_size()
 * **Returns:** QSize value.
 
 
-
-
-
-
-
-
-
-
-# Class ThumbWidget API Reference
-
-The `ThumbWidget` class is a simple standard building blocks that you can use in your views to 
-present lists with thumbnails and action menus. They are suitable for horizontally scrolling
-collections of tiems such as Shots, Assets or Notes.
-
-## widget_obj.set_actions()
-
-Adds a list of `QActions` to add to the actions menu for this widget.
-
-```
-widget_obj.set_actions( actions )
-```
-
-**Parameters & Return Value**
-
-* `list actions` - List of QActions to be added to this widget's action menu
-
-
-
-
-
-
-## widget_obj.set_selected()
-
-Adjust the style sheet to indicate selection or not
-
-```
-widget_obj.set_selected( selected )
-```
-
-**Parameters & Return Value**
-
-* `bool selected` - Indicates if the widget should appear to be selected or not.
-
-
-
-## widget_obj.set_thumbnail()
-
-Assign a thumbnail to the widget. The pixmap must be 100x100 or it will appear squeezed.
-
-```
-widget_obj.set_thumbnail( pixmap )
-```
-
-**Parameters & Return Value**
-
-* `QPixmap pixmap` - Icon to assign.
-
-
-
-
-## widget_obj.set_text()
-
-Populates the widget text
-
-```
-widget_obj.set_text( header, line1, line2, line3 )
-```
-
-**Parameters & Return Value**
-
-* `str line1` - Widget text
-* `str line2` - Widget text
-* `str line3` - Widget text
-
-
-
-## widget_obj.calculate_size()
-
-Returns the size suitable for this widget.
-
-```
-widget_obj.calculate_size()
-```
-
-**Parameters & Return Value**
-
-* **Returns:** QSize value.
 
 
 
