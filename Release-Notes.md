@@ -3,6 +3,16 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v0.3.0
+Visual tweaks and bug fixes.
+
+*Details:*
+- Changed the interface for the thumb widget to be the same as the list widget
+- Added schema generation number for deriving models, allowing them to invalidate caches as they change their internal data representations.
+- Improved tooltips.
+- Layout and visual tweaks.
+- Names are now sorted case insensitive
+
 # v0.2.0
 Minor interface changes and bug fixes.
 
@@ -20,6 +30,8 @@ Tweaks and bug fixes. First stable release.
 
 # v0.1.0
 Initial Release.
+
+
 
 
 
