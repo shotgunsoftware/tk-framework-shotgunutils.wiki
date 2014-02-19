@@ -234,6 +234,8 @@ sg_model_obj._load_data( entity_type, filters, hierarchy, fields, fields, order 
                           specify None for this parameter, Shotgun will not be called when
                           the _refresh_data() method is being executed.
 * `str order` - Order clause for the Shotgun data. Standard Shotgun API syntax.
+* **Returns:** True if a cached load was successful and the model was populated, False if
+  not.
 
 
 ### sg_model_obj.\_refresh_data()
