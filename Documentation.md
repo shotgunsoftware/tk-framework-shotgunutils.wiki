@@ -412,7 +412,7 @@ of the item, but this can be altered by subclassing this method.
 
 
 ```
-sg_model_obj.\_populate_thumbnail( item, field, path )
+sg_model_obj._populate_thumbnail( item, field, path )
 ```
 
 **Parameters & Return Value** 
