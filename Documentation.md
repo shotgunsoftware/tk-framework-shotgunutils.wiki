@@ -57,14 +57,14 @@ ShotgunModel = shotgun_model.ShotgunModel
 # Create our own model class to show all assets grouped by asset type 
 class SgAssetModel(ShotgunModel):
     
-    def __init__(self, parent, overlay_parent_widget):
+    def __init__(self, parent):
         """
         Constructor
         """
         # we pass in the standard parent to the model. In addition to this we pass
         # an overlay parent widget. The model will place a spinner on top of this 
         # whenever it is loading data.
-        ShotgunModel.__init__(self, parent, overlay_parent_widget, download_thumbs=True)
+        ShotgunModel.__init__(self, parent, download_thumbs=True)
         
         # now set up the query we want to make. These are standard shotgun API find parameters
         entity_type = "Asset"        
@@ -91,7 +91,9 @@ Now that we have a model, we can hook it up to a treeview:
 view = QtGui.QTreeView(parent_obj)
 
 # Set up our data backend
-model = SgAssetModel(self, view)
+model = SgAssetModel(self)
+# Give the model a place to put up a spinner as it is loading
+model.set_overlay_parent(view)
 
 # Tell the view to pull data from the model
 view.setModel(model)
@@ -124,14 +126,12 @@ in assets grouped by asset type, you get a tree of data with intermediate data
 types for the asset types. The leaf nodes in this case would be assets.
 
 ```
-ShotgunModel(parent, overlay_parent_widget, download_thumbs=True, schema_generation=0):
+ShotgunModel(parent, download_thumbs=True, schema_generation=0):
 ```
 
 **Constructor Parameters** 
 
 * `QObject parent` - Parent Object
-* `QWidget overlay_parent_widget` - A QWidget object on top of which any progress
-  overlays will be rendered.
 * `bool download_thumbs` - Boolean to indicate if this model should attempt
   to download and process thumbnails (via the `image` field) for the downloaded data.
 * `int schema_generation` - Indication of which generation of the data format should
@@ -142,6 +142,23 @@ ShotgunModel(parent, overlay_parent_widget, download_thumbs=True, schema_generat
 ## Public Methods
 
 These are methods which can be called by external code.    
+
+
+### sg_model_obj.set_overlay_parent()
+
+If you specify this, a spinner will be popping up whenever
+an empty dataset is being processed. The overlay is
+also used to display messages.
+
+```
+sg_model_obj.set_overlay_parent( parent_widget )
+```
+
+**Parameters & Return Value** 
+
+* `QWidget parent_widget` - A QWidget object on top of which any progress overlays will be rendered.
+
+
 
 ### sg_model_obj.destroy()
     
