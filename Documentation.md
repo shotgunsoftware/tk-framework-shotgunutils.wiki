@@ -739,3 +739,43 @@ widget_obj.calculate_size()
 
 
 
+# Settings system
+
+The settings module makes it easy to store various kinds of softer settings for your app.
+When you develop a UI, you may want to store a list of favorite filters for a user or store
+the state or default value of a user control. This framework that makes that easy!
+
+Here's how you typically use it. Add it to the app manifest and import it via the 
+standard framework methods: 
+
+
+```python
+import sgtk
+
+# import settings framework, the settings module
+settings = sgtk.platform.import_framework("tk-framework-settings", "settings")
+```
+
+You can now create a settings manager which you can use to query and store various settings:
+
+```python
+# create settings manager. Pass it the top level app object to associate the settings with.
+# 
+# There are two scopes to choose from, per instance and per config.
+# with a per-config scope, the settings will be shared across all instances
+# of the app/engine/framework across the entire configuration (e.g. project).
+# with the per instance scope, each individual instance (in engines, environments etc)
+# will have their own unique settings.
+#
+settings_manager = settings.UserSettingsManager(sgtk.platform.current_bundle(), 
+                                                settings.UserSettingsManager.SCOPE_PER_INSTANCE)
+
+
+# grab stored setting to control if the details UI pane should be visible or not
+# default to True if no setting can be found
+show_details = settings_manager.get_setting("show_details", True)
+
+# store the current state of the details UI
+show_details = settings_manager.store_setting("show_details", True)
+```
+
