@@ -3,6 +3,12 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v1.0.2
+Fixed a bug causing models to behave erratically when items where nested in a hierarchy.
+
+*Details:*
+For more information, see https://github.com/shotgunsoftware/tk-framework-shotgunutils/commit/a4ab39c0bbea8b3f06f7a17c1ba34f9f5ece20cb
+
 # v1.0.1
 Minor tweaks to default values formatting.
 
@@ -45,6 +51,8 @@ Tweaks and bug fixes. First stable release.
 
 # v0.1.0
 Initial Release.
+
+
 
 
 
