@@ -3,6 +3,12 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v1.0.3
+Changed initialization order so that all data population happens prior to adding objects to the model.
+
+*Details:*
+This ensures that by the time signals are emitted by the model, the item data is fully initialized.
+
 # v1.0.2
 Fixed a bug causing models to behave erratically when items where nested in a hierarchy.
 
@@ -51,6 +57,8 @@ Tweaks and bug fixes. First stable release.
 
 # v0.1.0
 Initial Release.
+
+
 
 
 
