@@ -1,19 +1,34 @@
 # Introduction
 
-The Shotgun Utils Framework makes it easy and fun to build consistent looking, fast loading UIs for Shotgun Data!
-It a collection of utilities to make it easier to handle the data transport as well as the rendering of data.
-In summary, it consists of the following sections:
+The Shotgun Utils Framework contains a collection of helpers and tools to make it easy and 
+painless to build consistent looking applications. It contains several modules which can each
+be used independently:
 
-## Shotgun Data Model
+### Shotgun Data Model
 
+The shotgun data model helps you build responsive, data rich applications quickly and leverage
+QT's build in model/view framework 
+
+<center>
+<img src='model_overview.png' class='drop-shadow'>
+</center>
+ 
 Inside the `shotgun_model` module you'll find the `ShotgunModel` class which 
 is a QT Model class (deriving from `QStandardItemModel`) which makes it easy to hook up a particular Shotgun
 query to a view container in QT. This makes it easy to show a list of 
 shotgun objects in a UI. The model is cached and responsive and loads
 data in the background for a snappy user experience.
+ 
+ 
+### Widget Delegates
 
+The widget delegates module makes it easy to create custom UI experiences that are 
+using data from the Shotgun Model (or any other QModel). It also contains a set of
+standard widgets.
 
-## Shotgun View Utilities
+<center>
+<img src='widget_overview.png' class='drop-shadow'>
+</center>
 
 If you feel that the visuals that you get back from a standard
 `QTreeView` or `QListView` are not sufficient for your needs, 
@@ -29,6 +44,46 @@ with the `ShotgunModel` but this is not a requirement.
   that are meant to be used in conjunction with the `WidgetDelegate`. By
   using these widgets in your code you get the same look and feel as all
   other apps that use the widgets. 
+
+### Help Popup
+
+The help popup is a window which presents a series of help images to the user,
+typically displayed at startup to help introduce new feature or a new application
+to a user.
+
+<center>
+<img src='help_overview.png' class='drop-shadow'>
+</center>
+
+### Settings System
+
+The settings system handles per-user preferences and makes it easy to work with the
+`QSettings` class from within your app code.
+
+
+### Progress Overlay
+
+The progress overlay module provides a standardized progress overlay widget which 
+can easily be placed on top of any other QWidget to indicate that work is happening
+and potentially report messages back to the user.
+
+<center>
+<img src='progress_overview.png' class='drop-shadow'>
+</center>
+
+
+In the following documentation sections, each module is presented in detail with API
+reference and code examples.
+
+
+
+
+
+
+
+
+
+
 
 
 
