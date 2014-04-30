@@ -815,7 +815,7 @@ help_screen.show_help_screen(self.window(), app, help_pix)
 
 
 
-# Settings system
+# Settings module
 
 The settings module makes it easy to store various kinds of softer settings for your app.
 When you develop a UI, you may want to store a list of favorite filters for a user or store
@@ -860,7 +860,108 @@ show_details = settings_manager.store_setting("show_details", True)
 
 The progress overlay module provides a standardized progress overlay widget which 
 can easily be placed on top of any other QWidget to indicate that work is happening
-and potentially report messages back to the user.
+and potentially report messages back to the user. Once you have instantiated and 
+placed it on top of another widget, you can execute various methods to control its state.
+
+```python
+
+# example of how the overlay can be used within your app code
+
+# import the module - note that this is using the special
+# import_framework code so it won't work outside an app
+overlay = sgtk.platform.import_framework("tk-framework-shotgunutils", "overlay_widget") 
+
+# now inside your app constructor, create an overlay and parent it to something
+self._overlay = overlay.ShotgunOverlayWidget(my_widget)
+
+# now you can use the overlay to report things to the user
+try:
+   self._overlay.start_spin()
+   run_some_code_here()
+except Exception, e:
+   self._overlay.show_error_message("An error was reported: %s" % e)
+finally:
+   self._overlay.hide()
+```
+
+Please note that the example above is crude and for heavy computational work we recommend
+an asynchrnous appraoch with a worker thread for better UI responsiveness.
+
+## API Reference
+
+### ShotgunOverlayWidget Constructor
+
+```
+ShotgunOverlayWidget(parent):
+```
+
+**Constructor Parameters** 
+
+* `QObject parent` - Parent Object
+                                        
+
+### overlay_obj.start_spin()
+
+Show a spinner animation.
+
+```
+overlay_obj.start_spin()
+```
+
+**Parameters & Return Value** 
+
+* `QWidget parent_widget` - A QWidget object on top of which any progress overlays will be rendered.
 
 
 
+### overlay_obj.show_error_message()
+
+Display an error message centered on the overlay.
+
+```
+overlay_obj.show_error_message(msg)
+```
+
+**Parameters & Return Value** 
+
+* `str msg` - Error message to display
+
+
+### overlay_obj.show_message()
+
+Display a message centered on the overlay.
+
+```
+overlay_obj.show_message(msg)
+```
+
+**Parameters & Return Value** 
+
+* `str msg` - Message to display
+
+
+### overlay_obj.show_message_pixmap()
+
+Display a pixmap centered on the overlay
+
+```
+overlay_obj.show_message_pixmap(pixmap)
+```
+
+**Parameters & Return Value** 
+
+* `QPixmap pixmap` - Pixmap to display
+
+### overlay_obj.hide()
+
+Hides the overlay.
+
+```
+overlay_obj.hide(hide_errors=True)
+```
+
+**Parameters & Return Value** 
+
+* `bool hide_errors` - If this flag is set to false, the hide operation will only
+  hide the overlay in case no errors have been reported.
+   
