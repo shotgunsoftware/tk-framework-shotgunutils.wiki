@@ -123,8 +123,33 @@ The simple setup outlined above could be extended in the following ways:
 - If you want to retrieve results from your view, connect signals to the view's selection model.
 - If you want to cull out items from the model, for example only to show items matching a particular
   search criteria, use a Proxy Model (typically `QSortFilterProxyModel`).
-- If you want to control the way items are displyed in the view, consider using the Shotgun delegates
+- If you want to control the way items are displayed in the view, consider using the Shotgun delegates
   module documented below.
+  
+  
+## Data Items
+
+The Shotgun Model derives from `QStandardItemModel` which is a base model which managed the storage
+of model data inside a collection of `QStandardItem` objects. Each of these objects have a number of 
+standard property and so called *roles*, holding various pieces of data such as icons, colours etc.
+The Shotgun Model introduces two new standard roles which can be used by both subclassing and calling 
+code:
+
+- `ShotgunModel.SG_DATA_ROLE` holds the shotgun data associated with an object. In a tree view, only
+  leaf nodes have this data defined - other nodes have it set to None. For leaf nodes, it is a standard
+  shotgun dictionary containing all the items that were returned by the Shotgun query.
+- `ShotgunModel.SG_ASSOCIATED_FIELD_ROLE` holds the associated field value for a node. This is contained
+  in a dictionary with the keys name and value. For example, for a leaf node this is typically something 
+  like `{"name": "code", "value": "AAA_123"}`. For an intermediate node, it may be something such as
+  `{"name": "sg_sequence", "value": {"id": 123, "name": "AAA", "type": "Sequence"} }`.
+
+### Datetime objects and the Shotgun API
+
+Because of issues with serialization, please note that datetime objects returned by the Shotgun API are
+automatically converted to unix timestamps by the model.
+
+
+
 
 ## Class SimpleShotgunModel API Reference
 
