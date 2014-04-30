@@ -3,73 +3,16 @@ The Shotgun Utils Framework contains a collection of helpers and tools to make i
 painless to build consistent looking applications. It contains several modules which can each
 be used independently:
 
-### Shotgun Data Model
-
-The shotgun data model helps you build responsive, data rich applications quickly and leverage
-QT's build in model/view framework 
-
-<center>
-<img src='model_overview.png' class='drop-shadow'>
-</center>
- 
-Inside the `shotgun_model` module you'll find the `ShotgunModel` class which 
-is a QT Model class (deriving from `QStandardItemModel`) which makes it easy to hook up a particular Shotgun
-query to a view container in QT. This makes it easy to show a list of 
-shotgun objects in a UI. The model is cached and responsive and loads
-data in the background for a snappy user experience.
- 
- 
-### Widget Delegates
-
-The widget delegates module makes it easy to create custom UI experiences that are 
-using data from the Shotgun Model (or any other QModel). It also contains a set of
-standard widgets.
-
-<center>
-<img src='widget_overview.png' class='drop-shadow'>
-</center>
-
-If you feel that the visuals that you get back from a standard
-`QTreeView` or `QListView` are not sufficient for your needs, 
-the view utilities provide a collection of tools to help you quickly build
-consistent and nice looking user QT Views. These are typically used in conjunction
-with the `ShotgunModel` but this is not a requirement.
-
-- The `WidgetDelegate` helper class makes it easy to connect a `QWidget` of
-  your choosing with a QT View. The `WidgetDelegate` will use your specified 
-  widget when the view is drawn and updated. This allows for full control
-  of the visual appearance of any view.
-- For consistency reasons we also supply a couple of simple widget classes
-  that are meant to be used in conjunction with the `WidgetDelegate`. By
-  using these widgets in your code you get the same look and feel as all
-  other apps that use the widgets. 
-
-### Help Popup
-
-The help popup is a window which presents a series of help images to the user,
-typically displayed at startup to help introduce new feature or a new application
-to a user.
-
-<center>
-<img src='help_overview.png' class='drop-shadow'>
-</center>
-
-### Settings System
-
-The settings system handles per-user preferences and makes it easy to work with the
-`QSettings` class from within your app code.
-
-
-### Progress Overlay
-
-The progress overlay module provides a standardized progress overlay widget which 
-can easily be placed on top of any other QWidget to indicate that work is happening
-and potentially report messages back to the user.
-
-<center>
-<img src='overlay_overview.png' class='drop-shadow'>
-</center>
-
+- A Shotgun Data Model deriving from `QStandardItemModel` which makes it easy to build responsive,
+  data rich applications quickly.
+- A delegates framework which makes it easy to build custom views inside QT's view classes. Typically
+  used in conjunction with the Shotgun Model.
+- A help popup module which makes it easy to deliver interactive documentation queues to users.
+- A settings system handles per-user preferences and makes it easy to work with the
+  `QSettings` class from within your app code.
+- A progress overlay module provides a standardized progress overlay widget which 
+  can easily be placed on top of any other QWidget to indicate that work is happening
+  and potentially report messages back to the user.
 
 In the following documentation sections, each module is presented in detail with API
 reference and code examples.
@@ -84,10 +27,21 @@ reference and code examples.
 
 
 
-
-
 # Shotgun Model
 
+The shotgun data model helps you build responsive, data rich applications quickly and leverage
+QT's build in model/view framework 
+
+<center>
+<img src='model_overview.png' class='drop-shadow'>
+</center>
+ 
+Inside the `shotgun_model` module you'll find the `ShotgunModel` class which 
+is a QT Model class (deriving from `QStandardItemModel`) which makes it easy to hook up a particular Shotgun
+query to a view container in QT. This makes it easy to show a list of 
+shotgun objects in a UI. The model is cached and responsive and loads
+data in the background for a snappy user experience.
+ 
 The Shotgun Model is a custom QT Model specialized for Shotgun Queries. It uses a disk based cache
 and runs queries asynchronously to Shotgun in the background for performance. In a nutshell, you 
 derive your own model class from it, set up a query, and then hook up your model to a QT View which
@@ -513,6 +467,29 @@ sg_model_obj._load_external_data()
 
 # Widget Delegate and Standard Widgets
 
+The widget delegates module makes it easy to create custom UI experiences that are 
+using data from the Shotgun Model (or any other QModel). It also contains a set of
+standard widgets.
+
+<center>
+<img src='widget_overview.png' class='drop-shadow'>
+</center>
+
+If you feel that the visuals that you get back from a standard
+`QTreeView` or `QListView` are not sufficient for your needs, 
+the view utilities provide a collection of tools to help you quickly build
+consistent and nice looking user QT Views. These are typically used in conjunction
+with the `ShotgunModel` but this is not a requirement.
+
+- The `WidgetDelegate` helper class makes it easy to connect a `QWidget` of
+  your choosing with a QT View. The `WidgetDelegate` will use your specified 
+  widget when the view is drawn and updated. This allows for full control
+  of the visual appearance of any view.
+- For consistency reasons we also supply a couple of simple widget classes
+  that are meant to be used in conjunction with the `WidgetDelegate`. By
+  using these widgets in your code you get the same look and feel as all
+  other apps that use the widgets. 
+
 
 QT allows for customization of cell contents inside of its standard view classes through the use of so called
 *delegate* classes, however this can be cumbersome and difficult to get right. In an attempt to simplify the process of 
@@ -564,24 +541,17 @@ class ExampleDelegate(shotgun_view.WidgetDelegate):
         """
         return shotgun_view.ListWidget(parent)
     
-    def _on_before_selection(self, widget, model_index, style_options):
-        """
-        Called when a cell is being selected.
-        """
-        # do std drawing first
-        self._on_before_paint(widget, model_index, style_options)        
-        widget.set_selected(True)        
-    
     def _on_before_paint(self, widget, model_index, style_options):
         """
         Called when a cell is being painted.
         """        
+        # extract the standard icon associated with the item
         icon = model_index.data(QtCore.Qt.DecorationRole)
         thumb = icon.pixmap(512)
         widget.set_thumbnail(thumb)
 
-        # get the shotgun query data for this model item        
-        sg_item = model_index.data(shotgun_model.ShotgunModel.SG_DATA_ROLE)
+        # get the shotgun query data for this model item     
+        sg_item = shotgun_model.get_sg_data(model_index)   
 
         # get values and populate widget
         version_str = "Version %03d" % sg_item.get("version_number")            
@@ -592,7 +562,15 @@ class ExampleDelegate(shotgun_view.WidgetDelegate):
         header_str = "<b>%s</b>" % (version_str)
         body_str = "<b>%s</b> &mdash; %s<br><br><small>%s</small>" % (author_str, desc_str, created_str)
         widget.set_text(header_str, body_str)
-        
+
+    def _on_before_selection(self, widget, model_index, style_options):
+        """
+        Called when a cell is being selected.
+        """
+        # do std drawing first
+        self._on_before_paint(widget, model_index, style_options)        
+        widget.set_selected(True)        
+            
     def sizeHint(self, style_options, model_index):
         """
         Base the size on the icon size property of the view
@@ -767,8 +745,14 @@ widget_obj.calculate_size()
 
 # Help Popup Window
 
-The help popup window makes it really easy to show help information in the form 
-of a slide show. 
+<center>
+<img src='help_overview.png' class='drop-shadow'>
+</center>
+
+The help popup is a window which presents a series of help images to the user,
+typically displayed at startup to help introduce new feature or a new application
+to a user. The information is presented as an interactive slide show where the user
+can easily navigate between sides.
 
 <center>
 <img src='help_aspects.png' class='drop-shadow'>
@@ -878,6 +862,10 @@ self._settings_manager.store("ui_launched", True, self._settings_manager.SCOPE_E
 
 
 # Progress Overlay
+
+<center>
+<img src='overlay_overview.png' class='drop-shadow'>
+</center>
 
 The progress overlay module provides a standardized progress overlay widget which 
 can easily be placed on top of any other QWidget to indicate that work is happening
