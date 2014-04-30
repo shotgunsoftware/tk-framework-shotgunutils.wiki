@@ -1,4 +1,3 @@
-# Introduction
 
 The Shotgun Utils Framework contains a collection of helpers and tools to make it easy and 
 painless to build consistent looking applications. It contains several modules which can each
@@ -68,7 +67,7 @@ can easily be placed on top of any other QWidget to indicate that work is happen
 and potentially report messages back to the user.
 
 <center>
-<img src='progress_overview.png' class='drop-shadow'>
+<img src='overlay_overview.png' class='drop-shadow'>
 </center>
 
 
@@ -76,8 +75,6 @@ In the following documentation sections, each module is presented in detail with
 reference and code examples.
 
 
-
-goto: - File System Confgiuration: [[test]]
 
 
 
@@ -95,10 +92,16 @@ The Shotgun Model is a custom QT Model specialized for Shotgun Queries. It uses 
 and runs queries asynchronously to Shotgun in the background for performance. In a nutshell, you 
 derive your own model class from it, set up a query, and then hook up your model to a QT View which
 will draw the data. The class contains several callbacks and allows for extensive customization, yet
-tries to shadow and encapuslate a lot of the tedious details. 
+tries to shadow and encapuslate a lot of the details. 
 
 <center>
-<img src='model_overview.png' class='drop-shadow'>
+<img src='model_inheritance.png' class='drop-shadow'>
+</center>
+
+For convenience, three different classes are provided, allowing you to choose the right level of encapsulation.
+
+<center>
+<img src='model_classes.png' class='drop-shadow'>
 </center>
 
 A hello world style example would look something like this, assuming this code is inside a
@@ -111,49 +114,17 @@ shotgun_model = tank.platform.import_framework("tk-framework-shotgunutils", "sho
 # Set up alias
 ShotgunModel = shotgun_model.ShotgunModel 
 
-# Create our own model class to show all assets grouped by asset type 
-class SgAssetModel(ShotgunModel):
-    
-    def __init__(self, parent):
-        """
-        Constructor
-        """
-        # we pass in the standard parent to the model. In addition to this we pass
-        # an overlay parent widget. The model will place a spinner on top of this 
-        # whenever it is loading data.
-        ShotgunModel.__init__(self, parent, download_thumbs=True)
-        
-        # now set up the query we want to make. These are standard shotgun API find parameters
-        entity_type = "Asset"        
-        fields = ["code", "description"]
-        order = []
-        filters = []
-        
-        # set up how we want to group the return data. In our case, we want to have it 
-        # grouped by asset type 
-        grouping = ["sg_asset_type", "code"]
-        
-        # tell the model to set itself up
-        self._load_data(entity_type, filters, grouping, fields, order)
-        
-        # and tell it to asynchronously update data from shotgun
-        self._refresh_data()
-    
-```
-
-Now that we have a model, we can hook it up to a treeview:
-
-```python
 # Create a standard QT Tree View
-view = QtGui.QTreeView(parent_obj)
+view = QtGui.QTreeView(parent_widget)
 
 # Set up our data backend
-model = SgAssetModel(self)
-# Give the model a place to put up a spinner as it is loading
-model.set_overlay_parent(view)
+model = shotgun_model.SimpleShotgunModel(parent_widget)
 
 # Tell the view to pull data from the model
 view.setModel(model)
+
+# load all assets from Shotgun
+model.load_data(entity_type="Asset")
 
 ```
 
@@ -164,7 +135,7 @@ The above code will create a standard QT treeview of all assets in Shotgun.
 
 
 
-# Class ShotgunModel API Reference
+## Class ShotgunModel API Reference
 
 A QT Model representing a Shotgun query.
 
@@ -196,7 +167,7 @@ ShotgunModel(parent, download_thumbs=True, schema_generation=0):
   stored on the items managed by the model, you need to increment this number in order
   to invalidate old cache files.
                                         
-## Public Methods
+**Public Methods**
 
 These are methods which can be called by external code.    
 
@@ -269,7 +240,7 @@ sg_model_obj.get_entity_type()
 
 * **Returns:** String representing a Shotgun entity type.
 
-## Protected methods not meant to be subclassed
+**Protected methods not meant to be subclassed**
 
 These methods are typically called from within the subclass, but they are not meant to be 
 subclassed themselves. If you do decide to subclass them, carefully ensure that you call the 
@@ -406,7 +377,7 @@ sg_model_obj._request_thumbnail_download( item, field, url, entity_type, entity_
 
 
 
-## Protected methods to be implemented by subclasses
+**Protected methods to be implemented by subclasses**
 
 These methods are not required to be implemented by deriving classes, but in case you need
 to do advanced customization, the below methods provide a lot of flexibility.
