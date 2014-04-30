@@ -817,51 +817,79 @@ help_screen.show_help_screen(self.window(), app, help_pix)
 
 # Settings module
 
-The settings module makes it easy to store various kinds of softer settings for your app.
-When you develop a UI, you may want to store a list of favorite filters for a user or store
-the state or default value of a user control. This framework that makes that easy!
+The settings module makes it easy to store things like user preferences, app related state etc.
+For example, if you want your app to remember the state of a checkbox across sessions, you can
+use the settings module to store this value. Adding persisting settings to an app can quickly
+drastically improve the user experience at a very low cost.
 
-Here's how you typically use it. Add it to the app manifest and import it via the 
-standard framework methods: 
+This settings module wraps around `QSettings`. This means that the settings data will be stored
+on your local machine and that they are for the current user only. If you need to share a preference
+or setting between multiple users, this module is most likely *not* the right one to use.
 
+Settings can have different scope. This indicates how the setting should be shared between 
+instances of apps, shotgun setups etc. Please note that the setting is still per-user and per-machine,
+so if it is scoped to be "global", it means that it will be shared across all different apps, engines,
+configurations, projects and shotgun sites for the current user on their local machine.
+
+- `SCOPE_GLOBAL` - No restriction.
+- `SCOPE_SITE` - Settings are per Shotgun site.
+- `SCOPE_PROJECT` - Settings are per Shotgun project.
+- `SCOPE_CONFIG` - Settings are per Shotgun Pipeline Configuration.
+- `SCOPE_INSTANCE` - Settings are per app or engine instance. For example, if your app
+  contains a set of filters, and you want these to be remembered across sessions, you would
+  typically use this scope. Each instance of the app will remember its own filters, so when you
+  run it in the asset environment, one set of filters are remembered, when you run it in the shot
+  environment, another set of filters etc.
+- `SCOPE_ENGINE` - One setting per engine. This makes it possible to store one set of preferences
+  for apps running in Photoshop, Maya, Nuke etc. This makes it possible to for example store a setting
+  that remembers if a "welcome screen" for your app has been displayed - so that it is only displayed 
+  once in Maya, once in Nuke etc.
 
 ```python
-import sgtk
 
-# import settings framework, the settings module
-settings = sgtk.platform.import_framework("tk-framework-settings", "settings")
-```
+# example of how the settings module can be used within your app code
+# import the module - note that this is using the special
+# import_framework code so it won't work outside an app
+settings = sgtk.platform.import_framework("tk-framework-shotgunutils", "settings")
 
-You can now create a settings manager which you can use to query and store various settings:
+# typically in the constructor of your main dialog or in the app, create a settings object:
+self._settings_manager = settings.UserSettings(sgtk.platform.current_bundle())
 
-```python
-# create settings manager. Pass it the top level app object to associate the settings with.
-# 
-# There are two scopes to choose from, per instance and per config.
-# with a per-config scope, the settings will be shared across all instances
-# of the app/engine/framework across the entire configuration (e.g. project).
-# with the per instance scope, each individual instance (in engines, environments etc)
-# will have their own unique settings.
+# the settings system will handle serialization and management of data types
+# so you can pass simple types such as strings, ints and lists and dicts of these.
 #
-settings_manager = settings.UserSettingsManager(sgtk.platform.current_bundle(), 
-                                                settings.UserSettingsManager.SCOPE_PER_INSTANCE)
+# retrieve a settings value and default to a value if no settings was found
+scale_val = self._settings_manager.retrieve("thumb_size_scale", 140)
 
+# or store the same value
+self._settings_manager.store("thumb_size_scale", 140)
 
-# grab stored setting to control if the details UI pane should be visible or not
-# default to True if no setting can be found
-show_details = settings_manager.get_setting("show_details", True)
+# by default, things are scoped with `SCOPE_GLOBAL`. 
+# If you want to specify another scope, add a scope parameter.
 
-# store the current state of the details UI
-show_details = settings_manager.store_setting("show_details", True)
+# Fetch a prefeence with a specific scope
+ui_launched = self._settings_manager.retrieve("ui_launched", False, self._settings_manager.SCOPE_ENGINE)
+
+# And store a preference with a specific scope
+self._settings_manager.store("ui_launched", True, self._settings_manager.SCOPE_ENGINE)
+
 ```
+
 
 
 # Progress Overlay
 
 The progress overlay module provides a standardized progress overlay widget which 
 can easily be placed on top of any other QWidget to indicate that work is happening
-and potentially report messages back to the user. Once you have instantiated and 
+and potentially report messages back to the user. 
+
+<center>
+<img src='overlay_overview.png' class='drop-shadow'>
+</center>
+
+Once you have instantiated and 
 placed it on top of another widget, you can execute various methods to control its state.
+
 
 ```python
 
@@ -885,19 +913,19 @@ finally:
 ```
 
 Please note that the example above is crude and for heavy computational work we recommend
-an asynchrnous appraoch with a worker thread for better UI responsiveness.
+an asynchronous appraoch with a worker thread for better UI responsiveness.
 
 ## API Reference
 
 ### ShotgunOverlayWidget Constructor
 
 ```
-ShotgunOverlayWidget(parent):
+ShotgunOverlayWidget(parent)
 ```
 
 **Constructor Parameters** 
 
-* `QObject parent` - Parent Object
+* `QWidget parent` - Parent object.
                                         
 
 ### overlay_obj.start_spin()
