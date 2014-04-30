@@ -553,7 +553,7 @@ widget_obj.set_selected( selected )
 
 * `bool selected` - Indicates if the widget should appear to be selected or not.
 
-## set_thumbnail()
+### set_thumbnail()
 
 Assign a thumbnail to the widget. The pixmap must be 100x100 or it will appear squeezed.
 
