@@ -112,6 +112,9 @@ model.load_data(entity_type="Asset")
 
 The above code will create a standard QT treeview of all assets in Shotgun. 
 
+### Beyond Hello World
+
+
 
 
 
@@ -141,7 +144,7 @@ SimpleShotgunModel(parent)
                      also be used to paint a spinner and display error messages.
                                         
 
-### model_obj.load_data()
+### load_data()
 
 Loads shotgun data into the model, using the cache if possible.
 The model is not nested and the first field that is specified
@@ -219,7 +222,7 @@ subclassed themselves. If you do decide to subclass them, carefully ensure that 
 baseclass implementation for correct behaviour.
 
 
-### model_obj._hide_overlay_info()
+### _hide_overlay_info()
 
 Hides any overlay that is currently shown, except for error messages.
 
@@ -228,7 +231,7 @@ model_obj._hide_overlay_info()
 ```
 
    
-### model_obj._show_overlay_pixmap()
+### _show_overlay_pixmap()
 
 Show an overlay status message in the form of a pixmap.
 This is for example useful if a particular query doesn't return any results.
@@ -245,7 +248,7 @@ model_obj._hide_overlay_info(pixmap)
 
 
 
-### model_obj._show_overlay_info_message()
+### _show_overlay_info_message()
 
 Show an overlay status message. If an error is already displayed, 
 this info message will not be shown.
@@ -262,7 +265,7 @@ model_obj._show_overlay_info_message(msg)
 
 
 
-### model_obj._show_overlay_error_message()
+### _show_overlay_error_message()
 
 Show an overlay error message.
 
@@ -737,7 +740,7 @@ ShotgunOverlayWidget(parent)
 * `QWidget parent` - Parent object.
                                         
 
-### overlay_obj.start_spin()
+### start_spin()
 
 Show a spinner animation.
 
@@ -751,7 +754,7 @@ overlay_obj.start_spin()
 
 
 
-### overlay_obj.show_error_message()
+### show_error_message()
 
 Display an error message centered on the overlay.
 
@@ -764,7 +767,7 @@ overlay_obj.show_error_message(msg)
 * `str msg` - Error message to display
 
 
-### overlay_obj.show_message()
+### show_message()
 
 Display a message centered on the overlay.
 
@@ -777,7 +780,7 @@ overlay_obj.show_message(msg)
 * `str msg` - Message to display
 
 
-### overlay_obj.show_message_pixmap()
+### show_message_pixmap()
 
 Display a pixmap centered on the overlay
 
@@ -789,7 +792,7 @@ overlay_obj.show_message_pixmap(pixmap)
 
 * `QPixmap pixmap` - Pixmap to display
 
-### overlay_obj.hide()
+### hide()
 
 Hides the overlay.
 
