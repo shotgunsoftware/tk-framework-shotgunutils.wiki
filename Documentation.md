@@ -306,8 +306,7 @@ model_obj._show_overlay_error_message(msg)
 # Widget Delegate and Standard Widgets
 
 The widget delegates module makes it easy to create custom UI experiences that are 
-using data from the Shotgun Model (or any other QModel). It also contains a set of
-standard widgets.
+using data from the Shotgun Model. It also contains a set of standard widgets.
 
 <center>
 <img src='widget_overview.png' class='drop-shadow'>
@@ -315,7 +314,7 @@ standard widgets.
 
 If you feel that the visuals that you get back from a standard
 `QTreeView` or `QListView` are not sufficient for your needs, 
-the view utilities provide a collection of tools to help you quickly build
+these view utilities provide a collection of tools to help you quickly build
 consistent and nice looking user QT Views. These are typically used in conjunction
 with the `ShotgunModel` but this is not a requirement.
 
@@ -330,7 +329,8 @@ with the `ShotgunModel` but this is not a requirement.
 
 
 QT allows for customization of cell contents inside of its standard view classes through the use of so called
-*delegate* classes, however this can be cumbersome and difficult to get right. In an attempt to simplify the process of 
+*delegate* classes (see http://qt-project.org/doc/qt-4.8/model-view-programming.html#delegate-classes), 
+however this can be cumbersome and difficult to get right. In an attempt to simplify the process of 
 view customization, the Shotgun Utils framework contains classes for making it easy to plugin in standard `QWidgets`
 and use these as "brushes" when QT is drawing its views. You can then quickly produce UI in for example the QT designer,
 hook up the data exchange between your model class and the widget in a delegate and quickly have some nice custom 
@@ -433,12 +433,16 @@ Note! In order for this class to handle selection correctly, it needs to be
 attached to the view *after* the model has been attached. (This is to ensure that it 
 is able to obtain the view's selection model correctly.)
 
+### WidgetDelegate Constructor
+
+Class constructor.
+
 **Constructor Parameters** 
 
 * `QWidget view` - The view upon which the delegate should operate.
 
 
-### delegate_obj.\_create_widget()
+### \_create_widget()
 
 This needs to be implemented by any deriving classes.
 Should return a `QWidget` that will be used when grid cells are drawn.
@@ -454,7 +458,7 @@ delegate_obj._create_widget( parent )
         
         
 
-### delegate_obj.\_on_before_paint()
+### \_on_before_paint()
 
 This needs to be implemented by any deriving classes.
 This is called just before a cell is painted. This method should configure values
@@ -476,7 +480,7 @@ delegate_obj._on_before_paint( widget, model_index, style_options )
         
 
 
-### delegate_obj.\_on_before_selection()
+### \_on_before_selection()
 
 This needs to be implemented by any deriving classes.
 This method is called just before a cell is selected. This method should 
@@ -508,9 +512,23 @@ delegate_obj._on_before_selection( widget, model_index, style_options )
 
 The `ListWidget` and `ThumbWidget` classes are simple standard building blocks that you can use in your views to 
 present lists with thumbnails and action menus. They are suitable for horizontally scrolling
-collections of tiems such as Shots, Assets or Notes.
+collections of items such as Shots, Assets or Notes.
 
-## widget_obj.set_actions()
+<center>
+<img src='widget_overview.png' class='drop-shadow'>
+</center>
+
+
+### ListWidget/ThumbWidget Constructor
+
+Class constructor.
+
+**Constructor Parameters** 
+
+* `QObject parent` - Parent object.
+
+
+### set_actions()
 
 Adds a list of `QActions` to add to the actions menu for this widget.
 
@@ -523,7 +541,7 @@ widget_obj.set_actions( actions )
 * `list actions` - List of QActions to be added to this widget's action menu
 
 
-## widget_obj.set_selected()
+### set_selected()
 
 Adjust the style sheet to indicate selection or not
 
@@ -535,7 +553,7 @@ widget_obj.set_selected( selected )
 
 * `bool selected` - Indicates if the widget should appear to be selected or not.
 
-## widget_obj.set_thumbnail()
+## set_thumbnail()
 
 Assign a thumbnail to the widget. The pixmap must be 100x100 or it will appear squeezed.
 
@@ -548,7 +566,7 @@ widget_obj.set_thumbnail( pixmap )
 * `QPixmap pixmap` - Icon to assign.
 
 
-## widget_obj.set_text()
+### set_text()
 
 Populates the widget text
 
@@ -562,7 +580,7 @@ widget_obj.set_text( header, body )
 * `str body` - Body text
 
 
-## widget_obj.calculate_size()
+### calculate_size()
 
 Returns the size suitable for this widget.
 
