@@ -173,119 +173,109 @@ model_obj.load_data(entity_type, filters=None, fields=None)
 
 ## Class ShotgunOverlayModel API Reference
 
+Convenience wrapper around the ShotgunModel which adds
+spinner and error reporting overlay functionality. 
+
+
+### progress_spinner_start Signal
+
+```
+progress_spinner_start()
+```
+
+Signal that gets emitted whenever the model deems it appropriate to 
+indicate that data is being loaded. Note that this signal is not 
+emitted every time data is loaded from Shotgun, but only when there 
+is no cached data available to display. This signal can be useful if
+an implementation wants to set up a custom overlay system instead
+of or in addition to the built in one that is provided via 
+the `set_overlay_parent()` method.
+
+
+### ShotgunOverlayModel Constructor
+
+Constructor. This will create a model which can later be used to load
+and manage Shotgun data.
+
+```
+ShotgunOverlayModel(parent, overlay_widget, download_thumbs=True, schema_generation=0)
+```
+
+**Constructor Parameters** 
+
+* `QObject parent` - Parent object.
+* `QWidget overlay_widget` - Widget on which the spinner/info overlay should be positioned.
+* `bool download_thumbs` - Boolean to indicate if this model should attempt to download and process 
+  thumbnails for the downloaded data.
+* `int schema_generation` - Schema generation index. If you are changing the format of the data 
+  you are retrieving from Shotgun, and therefore want to invalidate any cache files that may already exist
+  in the system, you can increment this integer.
+
+
+### Protected methods not meant to be subclassed
+
+These methods are typically called from within the subclass, but they are not meant to be 
+subclassed themselves. If you do decide to subclass them, carefully ensure that you call the 
+baseclass implementation for correct behaviour.
+
+
+### model_obj._hide_overlay_info()
+
+Hides any overlay that is currently shown, except for error messages.
+
+```
+model_obj._hide_overlay_info()
+```
+
+   
+### model_obj._show_overlay_pixmap()
+
+Show an overlay status message in the form of a pixmap.
+This is for example useful if a particular query doesn't return any results.
+If an error message is already being shown, the pixmap will not 
+replace the error message. 
+
+```
+model_obj._hide_overlay_info(pixmap)
+```
+
+**Parameters & Return Value** 
+
+* `QPixmap pixmap` - QPixmap object containing graphic to show
+
+
+
+### model_obj._show_overlay_info_message()
+
+Show an overlay status message. If an error is already displayed, 
+this info message will not be shown.
+
+```
+model_obj._show_overlay_info_message(msg)
+```
+
+**Parameters & Return Value** 
+
+* `str msg` - message to display
+* **Returns:** `True` if the message was shown, `False` if not.
 
 
 
 
+### model_obj._show_overlay_error_message()
+
+Show an overlay error message.
+
+```
+model_obj._show_overlay_error_message(msg)
+```
+
+**Parameters & Return Value** 
+
+* `str msg` - message to display
 
 
-class ShotgunOverlayModel(ShotgunModel):
-    """
-    Convenience wrapper around the ShotgunModel which adds
-    spinner and error reporting overlay functionality. 
-    """
-    
-    # signal that gets emitted whenever the model deems it appropriate to 
-    # indicate that data is being loaded. Note that this signal is not 
-    # emitted every time data is loaded from Shotgun, but only when there 
-    # is no cached data available to display. This signal can be useful if
-    # an implementation wants to set up a custom overlay system instead
-    # of or in addition to the built in one that is provided via 
-    # the set_overlay_parent() method.
-    progress_spinner_start = QtCore.Signal()
-    
-    # conversely, an end signal is being emitted every time a progress spinner
-    # should be deactivated. 
-    progress_spinner_end = QtCore.Signal()
 
-    def __init__(self, parent, overlay_widget, download_thumbs=True, schema_generation=0):
-        """
-        Constructor. This will create a model which can later be used to load
-        and manage Shotgun data.
-        
-        :param parent: Parent object.
-        :param overlay_widget: Widget on which the spinner/info overlay should be positioned.
-        :param download_thumbs: Boolean to indicate if this model should attempt 
-                                to download and process thumbnails for the downloaded data.
-        :param schema_generation: Schema generation index. If you are changing the format 
-                                  of the data you are retrieving from Shotgun, and therefore
-                                  want to invalidate any cache files that may already exist
-                                  in the system, you can increment this integer.
-        
-        """
-        ShotgunModel.__init__(self, parent, download_thumbs, schema_generation)
-        
-        # set up our spinner UI handling
-        self.__overlay = ShotgunOverlayWidget(overlay_widget)
-        self._is_in_spin_state = False
-        self._cache_loaded = False
-        
-        # set up some model signals etc.
-        self.data_refreshed.connect(self.__on_data_refreshed)
-        self.data_refresh_fail.connect(self.__on_data_refresh_fail)
-        
-    ########################################################################################
-    # protected methods not meant to be subclassed but meant to be called by subclasses
-    
-    def _load_data(self, entity_type, filters, hierarchy, fields, order=None, seed=None):
-        """
-        Overridden from ShotgunModel. 
-        """
-        # reset overlay
-        self.__overlay.hide(hide_errors=True)
-        # call base class
-        self._cache_loaded = ShotgunModel._load_data(self, entity_type, filters, hierarchy, fields, order, seed)
-        return self._cache_loaded        
-    
-    def _refresh_data(self):
-        """
-        Overridden from ShotgunModel.
-        """
-        if not self._cache_loaded:
-            # we are doing asynchronous loading into an uncached model.            
-            # start spinning
-            self.__overlay.start_spin()    
-            # signal to any external listeners
-            self.progress_spinner_start.emit()
-            self._is_in_spin_state = True
-        # call base class
-        return ShotgunModel._refresh_data(self)
-    
-    def _hide_overlay_info(self):
-        """
-        Hides any overlay that is currently shown, except for error messages.
-        """
-        self.__overlay.hide(hide_errors=False)
-        
-    def _show_overlay_pixmap(self, pixmap):
-        """
-        Show an overlay status message in the form of a pixmap.
-        This is for example useful if a particular query doesn't return any results.
-        If an error message is already being shown, the pixmap will not 
-        replace the error message. 
-        
-        :param pixmap: QPixmap object containing graphic to show.
-        """
-        self.__overlay.show_message_pixmap(pixmap)
-
-    def _show_overlay_info_message(self, msg):
-        """
-        Show an overlay status message.
-        If an error is already displayed, 
-        this info message will not be shown.
-        
-        :param msg: message to display
-        :returns: True if the message was shown, False if not.
-        """
-        self.__overlay.show_message(msg)
-        
-    def _show_overlay_error_message(self, msg):
-        """
-        Show an overlay error message.
-        
-        :param msg: error message to display
-        """
-        self.__overlay.show_error_message(msg)
 
 
 
