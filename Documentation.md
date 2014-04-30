@@ -129,7 +129,7 @@ The simple setup outlined above could be extended in the following ways:
 ## Class SimpleShotgunModel API Reference
 
 Convenience wrapper around the Shotgun model for quick and easy access. Use this when you want 
-to prototype data modelling or if your are looking for a simple flat data set reflecting a 
+to prototype data modeling or if your are looking for a simple flat data set reflecting a 
 shotgun query. All you need to do is to instantiate the class (typically once, in your constructor) 
 and then call `load_data` to 
 specify which shotgun query to load up in the model. Subsequently call `load_data` whenever you
@@ -192,7 +192,7 @@ the `ShotgunOverlayWidget` widget described further down in this documentation a
 there is no data to display in the view. This means that it is straight forward to create shotgun views with a 
 spinner on top indicating when data is being loaded and where any errors are automatically reported to the user. 
 
-### progress_spinner_start Signal
+### Signal progress_spinner_start
 
 ```
 progress_spinner_start()
@@ -289,11 +289,462 @@ model_obj._show_overlay_error_message(msg)
 
 ## Class ShotgunModel API Reference
 
+A QT Model representing a Shotgun query.
+
+This class implements a standard `QAbstractItemModel` specialized to hold the contents
+of a particular Shotgun query. It is cached and refreshes its data asynchronously.
+
+In order to use this class, you normally subclass it and implement certain key data
+methods for setting up queries, customizing etc. Then you connect your class to 
+a `QView` of some sort which will display the result. If you need to do manipulations
+such as sorting or filtering on the data, connect a `QProxyModel` between your class
+and the view.
+
+The model can either be a flat list or a tree. This is controlled by a grouping 
+parameter which works just like the Shotgun grouping. For example, if you pull
+in assets grouped by asset type, you get a tree of data with intermediate data
+types for the asset types. The leaf nodes in this case would be assets.
+
+
+
+### Signal query_changed
+
+```
+query_changed()
+```
+
+Signal which gets emitted whenever the model's sg query is changed.
+when the query changes, the contents of the model is cleared and the 
+loading of new data is initiated.
+
+
+### Signal cache_loaded
+
+```
+cache_loaded()
+```
+
+Signal which gets emitted whenever the model loads cache data.
+this typically follows shortly after a query changed signal, if 
+cache data is available.
+
+### Signal data_refreshed
+
+```
+data_refreshed(bool)
+```
+
+Signal which gets emitted whenever the model has been updated with fresh 
+shotgun data. The boolean indicates that a change in the model data has
+taken place as part of this process. If the refresh fails for some reason,
+this signal may not be emitted.
+
+The synchronous data refresh cycle starts with a call to _refresh_data()
+and normally ends with either a data_refreshed or a data_refresh_fail 
+being emitted. The exception being that if you call _load_data() or clear
+the model in some other way, the signals may never be emitted.
+
+### Signal data_refresh_fail
+
+```
+data_refresh_fail(str)
+```
+    
+Signal which gets emitted in the case the refresh fails for some reason,
+typically due to the absence of an internet connection. This signal could
+for example be used to drive a "retry" button of some kind. The str
+parameter carries an error message with details about why the 
+refresh wasn't successful.
+
+
+
+
+### ShotgunModel Constructor
+
+Constructor. This will create a model which can later be used to load
+and manage Shotgun data.
+
+```
+ShotgunOverlayModel(parent, download_thumbs=True, schema_generation=0)
+```
+
+**Constructor Parameters** 
+
+* `QObject parent` - Parent object.
+* `bool download_thumbs` - Boolean to indicate if this model should attempt to download and process 
+  thumbnails for the downloaded data.
+* `int schema_generation` - Schema generation index. If you are changing the format of the data 
+  you are retrieving from Shotgun, and therefore want to invalidate any cache files that may already exist
+  in the system, you can increment this integer.
+
+
+### set_shotgun_connection()
+
+Specify the shotgun api instance this model should use to communicate
+with Shotgun. If not specified, each model instance will instantiate its
+own connection, via toolkit. The behavior where each model has its own
+connection is generally recommended for thread safety reasons since 
+the Shotgun API isn't natively thread-safe.
+
+```
+sg_model_obj.set_shotgun_connection( sg )
+```
+
+**Parameters & Return Value** 
+
+* `Shotgun sg` - Shotgun API instance.
+
+
+### destroy()
+    
+Call this method prior to destroying this object.
+This will ensure all worker threads etc are stopped.
+The method does not return a value but it is blocking and may
+be slow to execute.
+
+```
+sg_model_obj.destroy()
+```
+
+### hard_refresh()
+    
+Clears any caches on disk, then refreshes the data.
+
+```
+sg_model_obj.hard_refresh()
+```
+
+
+
+### item_from_entity()
+
+Tried to locate an item contained in the model matching
+the given entity type and entity id. 
+Returns a QStandardItem if found, returns none if not found.
+
+```
+sg_model_obj.item_from_entity( entity_type, entity_id )
+```
+
+**Parameters & Return Value** 
+
+* `string entity_type` - Shotgun entity type to look for.
+* `int entity_id` - Shotgun entity id to look for.
+* **Returns:** `QStandardItem` or `None` if no object could be found.
+
+
+
+### get_filters()
+
+Returns a list of Shotgun filters representing the given item. This is useful if
+you are trying to determine how intermediate leaf nodes partition leaf node data.
+
+```
+sg_model_obj.get_filters( item )
+```
+
+For example, if you have created a hierarchical model for a Shot listing: `[sg_sequence, sg_status, code]`,
+the Shotgun model will group the data by sequence, then by status. Finally, the leaf
+nodes will be the shot names. If you execute the `get_filters()` method on a sequence
+level tree node, it may return 
+
+```
+[ ['sg_sequence', 'is', {'type': 'Sequence', 'id': 123, 'name': 'foo'}] ]
+```
+
+If you execute the get_filters() on a status node in the tree, it may return
+
+```
+[ ['sg_sequence', 'is', {'type': 'Sequence', 'id': 123, 'name': 'foo'}],
+    ['sg_status', 'is', 'ip'] ]
+```
+
+**Parameters & Return Value** 
+
+* `QStandardItem item` - One of the QStandardItem model items that is associated with this model.
+* **Returns:** standard shotgun filter list to represent that item.
+
+
+### get_entity_type()
+
+Returns the Shotgun Entity type associated with this model.
+
+```
+sg_model_obj.get_entity_type()
+```
+
+* **Returns:** Shotgun entity type string (e.g. 'Shot', 'Asset' etc).
+
+
+
+
+### Protected methods not meant to be subclassed
+
+These methods are typically called from within the subclass, but they are not meant to be 
+subclassed themselves. If you do decide to subclass them, carefully ensure that you call the 
+baseclass implementation for correct behaviour.
+
+
+### \_load_data()
+
+This is the main method to use to configure the model. You basically
+pass a specific find query to the model and it will start tracking
+this particular set of filter and hierarchy parameters.
+Any existing data in contained in the model will be cleared.
+This method will not call the Shotgun API. If cached data is available,
+this will be immediately loaded (this operation is very fast even for 
+substantial amounts of data). 
+If you want to refresh the data contained in the model (which you typically
+want to!), call the `_refresh_data()` method.
+
+```
+sg_model_obj._load_data( entity_type, filters, hierarchy, fields, fields, order=None, seed=None )
+```
+
+**Parameters** 
+
+* `str entity_type` - Shotgun entity type to download
+* `str filters` - List of Shotgun filters. Standard Shotgun syntax.
+* `str hierarchy` - List of grouping fields. These should be names of Shotgun 
+                          fields. If you for example want to create a list of items,
+                          the value `["code"]` will be suitable. This will generate a data
+                          model which is flat and where each item's default name is the
+                          Shotgun name field. If you want to generate a tree where assets
+                          are broken down by asset type, you could instead specify
+                          `["sg_asset_type", "code"]`. 
+* `str fields` - Fields to retrieve from Shotgun (in addition to the ones specified
+                          in the hierarchy parameter). Standard Shotgun API syntax. If you 
+                          specify None for this parameter, Shotgun will not be called when
+                          the _refresh_data() method is being executed.
+* `str order` - Order clause for the Shotgun data. Standard Shotgun API syntax.
+                          Note that this is an advanced parameter which is meant to be used
+                          in subclassing only. The model itself will be ordered by its
+                          default display name, and if any other type of ordering is desirable,
+                          use for example a QProxyModel to handle this. However, knowing in which
+                          order results will arrive from Shotgun can be beneficial if you are doing
+                          grouping, deferred loading and aggregation of data as part of your
+                          subclassed implementation, typically via the `_before_data_processing()` method.
+* `str seed` - Advanced parameter. With each shotgun query being cached on disk, the model
+                          generates a cache seed which it is using to store data on disk. Since the cache
+                          data on disk is a reflection of a particular shotgun query, this seed is typically
+                          generated from the various query and field parameters passed to this method. However,
+                          in some cases when you are doing advanced subclassing, for example when you are culling
+                          out data based on some external state, the model state does not solely depend on the
+                          shotgun query parameters. It may also depend on some external factors. In this case,
+                          the cache seed should also be influenced by those parameters and you can pass
+                          an external string via this parameter which will be added to the seed.                          
+* **Returns:** True if a cached load was successful and the model was populated, False if not.
+
+
+### \_refresh_data()
+
+Rebuilds the data in the model to ensure it is up to date.
+This call is asynchronous and will return instantly.
+The update will be applied whenever the data from Shotgun is returned.
+If the model is empty (no cached data), a spinner is shown. If cached
+data is available, the update happens silently in the background.
+If data has been added, this will be injected into the existing structure.
+In this case, the rest of the model is intact, meaning that also selections 
+and other view related states are unaffected.
+If data has been modified or deleted, a full rebuild is issued, meaning that
+all existing items from the model are removed. This does affect view related 
+states such as selection.
+
+```
+sg_model_obj._refresh_data()
+```
+
+
+### \_request_thumbnail_download()
+
+Request that a thumbnail is downloaded for an item. If a thumbnail is successfully
+retrieved, either from disk (cached) or via shotgun, the method `_populate_thumbnail()`
+will be called. If you want to control exactly how your shotgun thumbnail is 
+to appear in the UI, you can subclass this method. For example, you can subclass
+this method and perform image composition prior to the image being added to 
+the item object.
+
+Note: This is an advanced method which you can use if you want to load thumbnail 
+data other than the standard 'image' field. If that's what you need, simply make
+sure that you set the `download_thumbs` parameter to true when you create the model
+and standard thumbnails will be automatically downloaded. This method is either used
+for linked thumb fields or if you want to download thumbnails for external model data
+that doesn't come from Shotgun.
+
+```
+sg_model_obj._request_thumbnail_download( item, field, url, entity_type, entity_id )
+````
+
+**Parameters & Return Value** 
+
+* `QStandardItem item` - StandardItem to request download for.
+* `str field` - Shotgun field where the thumbnail is stored. This is typically 'image' but
+  can also for example be 'sg_sequence.Sequence.image'.
+* `str url` - Thumbnail url as returned by Shotgun
+* `str entity_type` - Shotgun entity type
+* `int entity_id` - Shotgun entity id
 
 
 
 
 
+
+### Protected methods to be implemented by subclasses
+
+These methods are not required to be implemented by deriving classes, but in case you need
+to do advanced customization, the below methods provide a lot of flexibility.
+
+
+### \_populate_item()
+
+Whenever an item is constructed, this method is called. It allows subclasses to intercept
+the construction of a QStandardItem and add additional metadata or make other changes
+that may be useful. Nothing needs to be returned.
+This method is called before the item is added into the model tree. At the point when
+the item is added into the tree, various signals will fire, informing views and proxy
+models that a new item has been added. This methods allows a subclassing object to 
+add custom data prior to this.
+
+Note that when an item is fetched from the cache, this method is *not* called, it will
+only be called when shotgun data initially arrives from a Shotgun API query.
+
+This is typically subclassed if you retrieve additional fields alongside the standard "name" field
+and you want to put those into various custom data roles. These custom fields on the item
+can later on be picked up by custom (delegate) rendering code in the view.
+
+
+```
+sg_model_obj._populate_item( item, sg_data )
+```
+
+**Parameters & Return Value** 
+
+* `QStandardItem item` - QStandardItem that is about to be added to the model. This has been primed
+  with the standard settings that the ShotgunModel handles.
+* `dict sg_data` - Shotgun data dictionary that was received from Shotgun given the fields and 
+  other settings specified in `_load_data()`.
+
+
+
+### \_populate_default_thumbnail()
+        
+Called whenever an item is constructed and needs to be associated with a default thumbnail.
+In the current implementation, thumbnails are not cached in the same way as the rest of 
+the model data, meaning that this method is executed each time an item is constructed, 
+regardless of if it came from an asynchronous shotgun query or a cache fetch. 
+
+The purpose of this method is that you can subclass it if you want to ensure that items
+have an associated thumbnail directly when they are first created. 
+
+Later on in the data load cycle, if the model was instantiated with the 
+`download_thumbs` parameter set to True,
+the standard Shotgun `image` field thumbnail will be automatically downloaded for all items (or
+picked up from local cache if possible). When these real thumbnails arrive, the
+`_populate_thumbnail()` method will be called.
+
+        
+```
+sg_model_obj._populate_default_thumbnail( item )
+```
+
+**Parameters & Return Value** 
+
+* `QStandardItem item` - QStandardItem that is about to be added to the model. This has been primed
+  with the standard settings that the ShotgunModel handles.
+
+
+
+### \_finalize_item()
+        
+Called whenever an item is fully constructed, either because a shotgun query returned it
+or because it was loaded as part of a cache load from disk.
+        
+```
+sg_model_obj._finalize_item( item )
+```
+
+**Parameters & Return Value** 
+
+* `QStandardItem item` - QStandardItem that is about to be added to the model. This has been primed
+  with the standard settings that the ShotgunModel handles.
+
+
+
+### \_populate_thumbnail()
+
+Called whenever the real thumbnail for an item exists on disk. The following 
+execution sequence typically happens:
+
+- `QStandardItem` is created, either through a cache load from disk or 
+  from a payload coming from the Shogun API.
+- After the item has been set up with its associated Shotgun data, 
+  `_populate_default_thumbnail()` is called, allowing client code to set
+  up a default thumbnail that will be shown while potential real thumbnail
+  data is being loaded.
+- The model will now start looking for the real thumbail.
+  - If the thumbnail is already cached on disk, `_populate_thumbnai()` is
+    called very soon.
+  - If there isn't a thumbnail associated, `_populate_thumbnail()` will not
+    be called.
+  - If there isn't a thumbnail cached, the model will asynchronously download
+    the thumbnail from Shotgun and then (after some time) call `_populate_thumbnail()`.
+
+This method will be called for standard thumbnails if the model has been 
+instantiated with the `download_thumbs` flag set to be true. It will be called for 
+items which are associated with shotgun entities (in a tree data layout, this is typically 
+leaf nodes). It will also be called once the data requested via `_request_thumbnail_download()`
+arrives.
+
+This method makes it possible to control how the thumbnail is applied and associated
+with the item. The default implementation will simply set the thumbnail to be icon
+of the item, but this can be altered by subclassing this method.
+
+
+```
+sg_model_obj._populate_thumbnail( item, field, path )
+```
+
+**Parameters & Return Value** 
+
+* `QStandardItem item` - QStandardItem which is associated with the given thumbnail
+* `string field` - The Shotgun field which the thumbnail is associated with.
+* `string path` - A path on disk to the thumbnail. This is a file in jpeg format.
+
+        
+        
+        
+### \_before_data_processing()        
+        
+Called just after data has been retrieved from Shotgun but before any processing
+takes place. This makes it possible for deriving classes to perform summaries, 
+calculations and other manipulations of the data before it is passed on to the model
+class. 
+                
+```
+sg_model_obj._before_data_processing( sg_data_list )
+```
+
+**Parameters & Return Value** 
+
+* `list sg_data_list` - list of shotgun dictionaries, as retunrned by the find() call.
+* **Returns:** Should return a list of shotgun dictionaries, on the same form as the input.
+        
+
+
+### \_load_external_data()
+
+Called whenever the model needs to be rebuilt from scratch. This is called prior 
+to any shotgun data is added to the model. This makes it possible for deriving classes
+to add custom data to the model in a very flexible fashion. Such data will not be 
+cached by the ShotgunModel framework.
+
+```
+sg_model_obj._load_external_data()
+```
+
+**Parameters & Return Value** 
+
+* **Returns:** A list of `QStandardItem` objects.
 
 
 
@@ -679,6 +1130,8 @@ configurations, projects and shotgun sites for the current user on their local m
   for apps running in Photoshop, Maya, Nuke etc. This makes it possible to for example store a setting
   that remembers if a "welcome screen" for your app has been displayed - so that it is only displayed 
   once in Maya, once in Nuke etc.
+
+The following code illustrates typical use of the settings module:
 
 ```python
 
