@@ -167,7 +167,7 @@ ShotgunModel(parent, download_thumbs=True, schema_generation=0):
   stored on the items managed by the model, you need to increment this number in order
   to invalidate old cache files.
                                         
-**Public Methods**
+### Public Methods
 
 These are methods which can be called by external code.    
 
@@ -240,7 +240,7 @@ sg_model_obj.get_entity_type()
 
 * **Returns:** String representing a Shotgun entity type.
 
-**Protected methods not meant to be subclassed**
+### Protected methods not meant to be subclassed
 
 These methods are typically called from within the subclass, but they are not meant to be 
 subclassed themselves. If you do decide to subclass them, carefully ensure that you call the 
@@ -377,7 +377,7 @@ sg_model_obj._request_thumbnail_download( item, field, url, entity_type, entity_
 
 
 
-**Protected methods to be implemented by subclasses**
+### Protected methods to be implemented by subclasses
 
 These methods are not required to be implemented by deriving classes, but in case you need
 to do advanced customization, the below methods provide a lot of flexibility.
@@ -522,7 +522,7 @@ hook up the data exchange between your model class and the widget in a delegate 
 looking user interfaces! 
 
 <center>
-<img src='delegate_overview.png' class='drop-shadow'>
+<img src='widget_classes.png' class='drop-shadow'>
 </center>
 
 The principle is that you derive a custom delegate class from the `WidgetDelegate` that is contained in the framework.
@@ -606,7 +606,7 @@ The next section contains the detailed API reference for the delegate system.
 
 
 
-# Class WidgetDelegate API Reference
+## Class WidgetDelegate API Reference
 
 Convenience wrapper that makes it straight forward to use
 widgets inside of delegates.
@@ -627,7 +627,7 @@ is able to obtain the view's selection model correctly.)
 * `QWidget view` - The view upon which the delegate should operate.
 
 
-## delegate_obj.\_create_widget()
+### delegate_obj.\_create_widget()
 
 This needs to be implemented by any deriving classes.
 Should return a `QWidget` that will be used when grid cells are drawn.
@@ -643,7 +643,7 @@ delegate_obj._create_widget( parent )
         
         
 
-## delegate_obj.\_on_before_paint()
+### delegate_obj.\_on_before_paint()
 
 This needs to be implemented by any deriving classes.
 This is called just before a cell is painted. This method should configure values
@@ -665,7 +665,7 @@ delegate_obj._on_before_paint( widget, model_index, style_options )
         
 
 
-## delegate_obj.\_on_before_selection()
+### delegate_obj.\_on_before_selection()
 
 This needs to be implemented by any deriving classes.
 This method is called just before a cell is selected. This method should 
@@ -693,7 +693,7 @@ delegate_obj._on_before_selection( widget, model_index, style_options )
 
 
 
-# Class ListWidget and ThumbWidget API Reference
+## Class ListWidget and ThumbWidget API Reference
 
 The `ListWidget` and `ThumbWidget` classes are simple standard building blocks that you can use in your views to 
 present lists with thumbnails and action menus. They are suitable for horizontally scrolling
@@ -765,6 +765,54 @@ widget_obj.calculate_size()
 
 
 
+# Help Popup Window
+
+The help popup window makes it really easy to show help information in the form 
+of a slide show. 
+
+<center>
+<img src='help_aspects.png' class='drop-shadow'>
+</center>
+
+You simply provide it with a list of transparent bitmaps sized 650x400 and it will
+create a slideshow with animated transitions and a link to the bundle's associated
+documentation (retrieved from the manifest).
+
+The `help_screen` module contains a single method that takes care of everything.
+Simply create the number of 650x400 images that you want and export them as transparent
+pngs and ensure that the background is transparent (this is not a strict requirement,
+but it will most likely look strange with a non-transparent background). Add the 
+images to the QT resource section of your app and then execute the following code
+to launch the help screen:
+
+```python
+
+# example of how the help screen can be used within your app code
+
+# import the module - note that this is using the special
+# import_framework code so it won't work outside an app
+help_screen = sgtk.platform.import_framework("tk-framework-shotgunutils", "help_screen")
+
+# generate pixmaps of the help screen resources we want to display
+help_pix = [ QtGui.QPixmap(":/res/help_1.png"), 
+             QtGui.QPixmap(":/res/help_2.png"), 
+             QtGui.QPixmap(":/res/help_3.png"),
+             QtGui.QPixmap(":/res/help_4.png") ] 
+
+# get the current app object
+app = sgtk.platform.current_bundle()
+
+# get the current QT UI window 
+window = current_dialog_object.window()
+
+# and present the help screen. This is a non-blocking call 
+# and the application flow will continue
+help_screen.show_help_screen(self.window(), app, help_pix)
+
+```
+
+
+
 
 
 # Settings system
@@ -806,4 +854,13 @@ show_details = settings_manager.get_setting("show_details", True)
 # store the current state of the details UI
 show_details = settings_manager.store_setting("show_details", True)
 ```
+
+
+# Progress Overlay
+
+The progress overlay module provides a standardized progress overlay widget which 
+can easily be placed on top of any other QWidget to indicate that work is happening
+and potentially report messages back to the user.
+
+
 
