@@ -128,18 +128,21 @@ The simple setup outlined above could be extended in the following ways:
 
 ## Class SimpleShotgunModel API Reference
 
-Convenience wrapper around the Shotgun model for quick and easy access.
+Convenience wrapper around the Shotgun model for quick and easy access. Use this when you want 
+to prototype data modelling or if your are looking for a simple flat data set reflecting a 
+shotgun query. All you need to do is to instantiate the class (typically once, in your constructor) 
+and then call `load_data` to 
+specify which shotgun query to load up in the model. Subsequently call `load_data` whenever you
+wish to change the Shotgun query associated with the model. 
 
-When you quickly want to display some shotgun data in a QT view of some kind,
-this class may come in handy. Simply instantiate it and call load_data whenever
-you want to load up a new shotgun query into your view.
-
-It derives from ShotgunModel so all the customization methods available in the
+This class derives from ShotgunModel so all the customization methods available in the
 normal ShotgunModel can also be subclassed from this class.
 
 ### SimpleShotgunModel Constructor
 
-The simple shotgun model will put the load spinner on top of the specified parent.
+Class constructor. The simple shotgun model contains a progress spinner which will appear
+whenever the object is doesn't have any data to display. This progress spinner will be 
+placed on top of the parent object specified in the parent constructor parameter.
 
 ```
 SimpleShotgunModel(parent)
@@ -155,8 +158,7 @@ SimpleShotgunModel(parent)
 
 Loads shotgun data into the model, using the cache if possible.
 The model is not nested and the first field that is specified
-via the fields parameter (code by default) will be used as the default
-name for all model items. 
+via the fields parameter (`code` by default) will be used as the default name for all model items. 
 
 ```
 model_obj.load_data(entity_type, filters=None, fields=None)
@@ -167,7 +169,7 @@ model_obj.load_data(entity_type, filters=None, fields=None)
 * `str entity_type` - Shotgun Entity Type to load data for.
 * `list filters` - Shotgun API find-style filter list. If no list is specified, all records
                    for the given entity type will be retrieved.
-* `list fields` - List of Shotgun fields to retrieve. If not spefified, the 'code' field
+* `list fields` - List of Shotgun fields to retrieve. If not specified, the 'code' field
                   will be retrieved.
 
 
@@ -183,9 +185,12 @@ model_obj.load_data(entity_type, filters=None, fields=None)
 
 ## Class ShotgunOverlayModel API Reference
 
-Convenience wrapper around the ShotgunModel which adds
-spinner and error reporting overlay functionality. 
-
+Convenience wrapper around the `ShotgunModel` class which adds spinner and error reporting overlay functionality.
+Where the `ShotgunModel` is a classic model class which purely deals with data, this class connects with a 
+`QWidget` in order to provide progress feedback whenever necessary. Internally, it holds an instance of 
+the `ShotgunOverlayWidget` widget described further down in this documentation and will show this whenever 
+there is no data to display in the view. This means that it is straight forward to create shotgun views with a 
+spinner on top indicating when data is being loaded and where any errors are automatically reported to the user. 
 
 ### progress_spinner_start Signal
 
@@ -198,7 +203,7 @@ indicate that data is being loaded. Note that this signal is not
 emitted every time data is loaded from Shotgun, but only when there 
 is no cached data available to display. This signal can be useful if
 an implementation wants to set up a custom overlay system instead
-of or in addition to the built in one that is provided via 
+of or in addition to the built in one that is provided via
 the `set_overlay_parent()` method.
 
 
@@ -226,7 +231,7 @@ ShotgunOverlayModel(parent, overlay_widget, download_thumbs=True, schema_generat
 
 These methods are typically called from within the subclass, but they are not meant to be 
 subclassed themselves. If you do decide to subclass them, carefully ensure that you call the 
-baseclass implementation for correct behaviour.
+base class implementation for correct behaviour.
 
 
 ### _hide_overlay_info()
@@ -254,7 +259,6 @@ model_obj._hide_overlay_info(pixmap)
 * `QPixmap pixmap` - QPixmap object containing graphic to show
 
 
-
 ### _show_overlay_info_message()
 
 Show an overlay status message. If an error is already displayed, 
@@ -268,8 +272,6 @@ model_obj._show_overlay_info_message(msg)
 
 * `str msg` - message to display
 * **Returns:** `True` if the message was shown, `False` if not.
-
-
 
 
 ### _show_overlay_error_message()
