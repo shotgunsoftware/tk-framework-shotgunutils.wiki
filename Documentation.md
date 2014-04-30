@@ -598,7 +598,7 @@ that doesn't come from Shotgun.
 
 ```
 sg_model_obj._request_thumbnail_download( item, field, url, entity_type, entity_id )
-````
+```
 
 **Parameters & Return Value** 
 
