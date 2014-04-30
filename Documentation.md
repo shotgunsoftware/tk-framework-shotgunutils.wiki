@@ -40,7 +40,7 @@ The Shotgun Model is a custom QT Model specialized for Shotgun Queries. It uses 
 and runs queries asynchronously to Shotgun in the background for performance. In a nutshell, you 
 derive your own model class from it, set up a query, and then hook up your model to a QT View which
 will draw the data. The class contains several callbacks and allows for extensive customization, yet
-tries to shadow and encapuslate a lot of the details. 
+tries to shadow and encapsulate a lot of the details. 
 
 <center>
 <img src='model_inheritance.png' class='drop-shadow'>
@@ -55,7 +55,7 @@ For convenience, three different classes are provided, allowing you to choose th
 
 ### Why should I use the Shotgun Model?
 
-Using the Shotgun Model means switching to Model/View based programming. While there is perhaps slighly more
+Using the Shotgun Model means switching to Model/View based programming. While there is perhaps slightly more
 overhead to get started with this, there are many benefits. The Shotgun Model (and the corresponding delegates
 and Shotgun View components) is an attempt to bridge this gap and make it quick and painless to get started
 with QT Model/View programming.
@@ -376,7 +376,7 @@ data_refresh_fail(str)
 ```
     
 Signal which gets emitted in the case the refresh fails for some reason,
-typically due to the absence of an internet connection. This signal could
+typically due to the absence of an Internet connection. This signal could
 for example be used to drive a "retry" button of some kind. The str
 parameter carries an error message with details about why the 
 refresh wasn't successful.
@@ -507,7 +507,7 @@ sg_model_obj.get_entity_type()
 
 These methods are typically called from within the subclass, but they are not meant to be 
 subclassed themselves. If you do decide to subclass them, carefully ensure that you call the 
-baseclass implementation for correct behaviour.
+base class implementation for correct behaviour.
 
 
 ### \_load_data()
