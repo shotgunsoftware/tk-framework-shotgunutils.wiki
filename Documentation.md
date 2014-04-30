@@ -114,10 +114,17 @@ The above code will create a standard QT treeview of all assets in Shotgun.
 
 ### Beyond Hello World
 
+The simple setup outlined above could be extended in the following ways:
 
-
-
-
+- If you need more control of how the data is being retrieved, consider instead creating 
+  your own class and derive from `ShotgunOverlayModel`. This makes it possible to customize
+  the shotgun data as it arrives from Shotgun, control the hierarchy grouping and many other 
+  things.
+- If you want to retrieve results from your view, connect signals to the view's selection model.
+- If you want to cull out items from the model, for example only to show items matching a particular
+  search criteria, use a Proxy Model (typically `QSortFilterProxyModel`).
+- If you want to control the way items are displyed in the view, consider using the Shotgun delegates
+  module documented below.
 
 ## Class SimpleShotgunModel API Reference
 
