@@ -227,12 +227,6 @@ ShotgunOverlayModel(parent, overlay_widget, download_thumbs=True, schema_generat
   in the system, you can increment this integer.
 
 
-### Protected methods not meant to be subclassed
-
-These methods are typically called from within the subclass, but they are not meant to be 
-subclassed themselves. If you do decide to subclass them, carefully ensure that you call the 
-base class implementation for correct behaviour.
-
 
 ### _hide_overlay_info()
 
