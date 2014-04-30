@@ -36,12 +36,6 @@ QT's build in model/view framework
 <img src='model_overview.png' class='drop-shadow'>
 </center>
  
-Inside the `shotgun_model` module you'll find the `ShotgunModel` class which 
-is a QT Model class (deriving from `QStandardItemModel`) which makes it easy to hook up a particular Shotgun
-query to a view container in QT. This makes it easy to show a list of 
-shotgun objects in a UI. The model is cached and responsive and loads
-data in the background for a snappy user experience.
- 
 The Shotgun Model is a custom QT Model specialized for Shotgun Queries. It uses a disk based cache
 and runs queries asynchronously to Shotgun in the background for performance. In a nutshell, you 
 derive your own model class from it, set up a query, and then hook up your model to a QT View which
@@ -52,11 +46,45 @@ tries to shadow and encapuslate a lot of the details.
 <img src='model_inheritance.png' class='drop-shadow'>
 </center>
 
+
 For convenience, three different classes are provided, allowing you to choose the right level of encapsulation.
 
 <center>
 <img src='model_classes.png' class='drop-shadow'>
 </center>
+
+### Why should I use the Shotgun Model?
+
+Using the Shotgun Model means switching to Model/View based programming. While there is perhaps slighly more
+overhead to get started with this, there are many benefits. The Shotgun Model (and the corresponding delegates
+and Shotgun View components) is an attempt to bridge this gap and make it quick and painless to get started
+with QT Model/View programming.
+
+QT provides a strong and mature Model/View hierarchy which is robust and easy to work with. If you are not 
+familiar with it, please check the following links:
+
+- Tutorial: http://qt-project.org/doc/qt-4.8/modelview.html
+- Technical details: http://qt-project.org/doc/qt-4.8/model-view-programming.html
+
+The benefits with this approach will become evident as you scale your UIs and their complexity. Developing code
+and tools where the data and the UI is combined will work in simple scenarios but for data rich applications
+this approach becomes hard to maintain, difficult to reuse and typically scales poorly as the dataset complexity grows.
+By leveraging QTs built-in functionality, you get access to a mature and well documented toolbox that makes
+it quick to develop tools:
+
+- A Shotgun model instance represents a single shotgun query. With two lines of code you can connect the resultset
+  of such a query with a standard Qt list, tree or table.
+- The Shotgun model is cached, meaning that all data is fetched in the background in a worker thread. This means that
+  the data in your UI will load up instantly and you never have to wait for shotgun. If the query result is different 
+  than the cached result, the view will be updated on the fly as the data arrives.
+- With QT you have access to SelectionModels, making it easy to create consistent selection behaviour, even across
+  multiple views. With full keyboard support.
+- With QT proxy models you can easily create interactive searching and filtering on the client side.
+- Views and models are optimized and will perform nicely even if you have thousands of items loaded.
+- Through the shotgun view module, you can easily control the QT *delegates* system, making it easy to 
+  draw custom UIs for each cell in your view.
+  
+### Shotgun Model Hello World
 
 A hello world style example would look something like this, assuming this code is inside a
 toolkit app:
@@ -88,373 +116,187 @@ The above code will create a standard QT treeview of all assets in Shotgun.
 
 
 
+## Class SimpleShotgunModel API Reference
 
-## Class ShotgunModel API Reference
+Convenience wrapper around the Shotgun model for quick and easy access.
 
-A QT Model representing a Shotgun query.
+When you quickly want to display some shotgun data in a QT view of some kind,
+this class may come in handy. Simply instantiate it and call load_data whenever
+you want to load up a new shotgun query into your view.
 
-This class implements a standard `QModel` specialized to hold the contents
-of a particular Shotgun query. It is cached and refreshes its data asynchronously.
+It derives from ShotgunModel so all the customization methods available in the
+normal ShotgunModel can also be subclassed from this class.
 
-In order to use this class, you typically subclass it and implement certain key data
-methods for setting up queries, customizing etc. Then you connect your class to 
-a `QView` of some sort which will display the result. If you need to do manipulations
-such as sorting or filtering on the data, connect a `QProxyModel` between your class
-and the view.
+### SimpleShotgunModel Constructor
 
-The model can either be a flat list or a tree. This is controlled by a grouping 
-parameter which works just like the Shotgun grouping. For example, if you pull
-in assets grouped by asset type, you get a tree of data with intermediate data
-types for the asset types. The leaf nodes in this case would be assets.
+The simple shotgun model will put the load spinner on top of the specified parent.
 
 ```
-ShotgunModel(parent, download_thumbs=True, schema_generation=0):
+SimpleShotgunModel(parent)
 ```
 
 **Constructor Parameters** 
 
-* `QObject parent` - Parent Object
-* `bool download_thumbs` - Boolean to indicate if this model should attempt
-  to download and process thumbnails (via the `image` field) for the downloaded data.
-* `int schema_generation` - Indication of which generation of the data format should
-  be anticipated from cache files. If you are making any changes to any custom data
-  stored on the items managed by the model, you need to increment this number in order
-  to invalidate old cache files.
+* `QWidget parent` - QWidget which this model will be parented under. This widget will
+                     also be used to paint a spinner and display error messages.
                                         
-### Public Methods
 
-These are methods which can be called by external code.    
+### model_obj.load_data()
 
-
-### sg_model_obj.set_overlay_parent()
-
-If you specify this, a spinner will be popping up whenever
-an empty dataset is being processed. The overlay is
-also used to display messages.
+Loads shotgun data into the model, using the cache if possible.
+The model is not nested and the first field that is specified
+via the fields parameter (code by default) will be used as the default
+name for all model items. 
 
 ```
-sg_model_obj.set_overlay_parent( parent_widget )
+model_obj.load_data(entity_type, filters=None, fields=None)
 ```
 
 **Parameters & Return Value** 
 
-* `QWidget parent_widget` - A QWidget object on top of which any progress overlays will be rendered.
+* `str entity_type` - Shotgun Entity Type to load data for.
+* `list filters` - Shotgun API find-style filter list. If no list is specified, all records
+                   for the given entity type will be retrieved.
+* `list fields` - List of Shotgun fields to retrieve. If not spefified, the 'code' field
+                  will be retrieved.
 
 
 
-### sg_model_obj.destroy()
+
+
+
+
+
+
+
+
+
+## Class ShotgunOverlayModel API Reference
+
+
+
+
+
+
+
+class ShotgunOverlayModel(ShotgunModel):
+    """
+    Convenience wrapper around the ShotgunModel which adds
+    spinner and error reporting overlay functionality. 
+    """
     
-Call this method prior to destroying this object.
-This will ensure all worker threads etc are stopped.
-The method does not return a value but it is blocking and may
-be slow to execute.
-
-```
-sg_model_obj.destroy()
-```
-
-### sg_model_obj.item_from_entity()
-
-Returns a QStandardItem based on entity type and entity id.
-Returns none if not found.
-
-```
-sg_model_obj.item_from_entity( entity_type, entity_id )
-```
-
-**Parameters & Return Value** 
-
-* `string entity_type` - Shotgun entity type to look for.
-* `int entity_id` - Shotgun entity id to look for.
-* **Returns:** `QStandardItem` or `None` if no object could be found.
-
-
-
-### sg_model_obj.get_filters()
-
-Returns a list of Shotgun filters representing the given item.
-
-```
-sg_model_obj.get_filters( item )
-```
-
-**Parameters & Return Value** 
-
-* `QStandardItem item` - One of the QStandardItem model items that is associated with this model.
-* **Returns:** standard shotgun filter list to repreent that item.
-
-
-### sg_model_obj.get_entity_type()
-
-Returns the Shotgun Entity type associated with this model.
-
-```
-sg_model_obj.get_entity_type()
-```
-
-* **Returns:** String representing a Shotgun entity type.
-
-### Protected methods not meant to be subclassed
-
-These methods are typically called from within the subclass, but they are not meant to be 
-subclassed themselves. If you do decide to subclass them, carefully ensure that you call the 
-baseclass implementation for correct behaviour.
-
-
-### sg_model_obj.\_load_data()
-
-This is the main method to use to configure the model. You basically
-pass a specific find query to the model and it will start tracking
-this particular set of filter and hierarchy parameters.
-Any existing data in contained in the model will be cleared.
-This method will not call the Shotgun API. If cached data is available,
-this will be immediately loaded (this operation is very fast even for 
-substantial amounts of data). 
-If you want to refresh the data contained in the model (which you typically
-want to!), call the `_refresh_data()` method.
-
-```
-sg_model_obj._load_data( entity_type, filters, hierarchy, fields, fields, order )
-```
-
-**Parameters** 
-
-* `str entity_type` - Shotgun entity type to download
-* `str filters` - List of Shotgun filters. Standard Shotgun syntax.
-* `str hierarchy` - List of grouping fields. These should be names of Shotgun 
-                          fields. If you for example want to create a list of items,
-                          the value `["code"]` will be suitable. This will generate a data
-                          model which is flat and where each item's default name is the
-                          Shotgun name field. If you want to generate a tree where assets
-                          are broken down by asset type, you could instead specify
-                          `["sg_asset_type", "code"]`. 
-* `str fields` - Fields to retrieve from Shotgun (in addition to the ones specified
-                          in the hierarchy parameter). Standard Shotgun API syntax. If you 
-                          specify None for this parameter, Shotgun will not be called when
-                          the _refresh_data() method is being executed.
-* `str order` - Order clause for the Shotgun data. Standard Shotgun API syntax.
-* **Returns:** True if a cached load was successful and the model was populated, False if
-  not.
-
-
-### sg_model_obj.\_refresh_data()
-
-Rebuilds the data in the model to ensure it is up to date.
-This call is asynchronous and will return instantly.
-The update will be applied whenever the data from Shotgun is returned.
-If the model is empty (no cached data), a spinner is shown. If cached
-data is available, the update happens silently in the background.
-If data has been added, this will be injected into the existing structure.
-In this case, the rest of the model is intact, meaning that also selections 
-and other view related states are unaffected.
-If data has been modified or deleted, a full rebuild is issued, meaning that
-all existing items from the model are removed. This does affect view related 
-states such as selection.
-
-```
-sg_model_obj._refresh_data()
-```
-
-
-### sg_model_obj.\_show_overlay_pixmap()
-
-Show an overlay status message in the form of a pixmap.
-This is for example useful if a particular query doesn't return any results
-
-```
-sg_model_obj._show_overlay_pixmap( pixmap )
-```
-
-**Parameters & Return Value** 
-
-* `QPixmap pixmap` - QPixmap object containing graphic to show.
-
-
-### sg_model_obj.\_show_overlay_info_message()
-
-Show an overlay status message.
-
-```
-sg_model_obj._show_overlay_info_message( msg )
-```
-
-**Parameters & Return Value** 
-
-* `str msg` - Message to display.
-
-
-
-### sg_model_obj.\_show_overlay_error_message()
-
-Show an overlay error message.
-
-```
-sg_model_obj._show_overlay_error_message( msg )
-```
-
-**Parameters & Return Value** 
-
-* `str msg` - Message to display.
-
-
-### sg_model_obj.\_request_thumbnail_download()
-
-Request that a thumbnail is downloaded for an item. If a thumbnail is successfully
-retrieved, either from disk (cached) or via shotgun, the method `_populate_thumbnail()`
-will be called. If you want to control exactly how your shotgun thumbnail is 
-to appear in the UI, you can subclass this method. For example, you can subclass
-this method and perform image composition prior to the image being added to 
-the item object.
-
-Note: This is an advanced method which you can use if you want to load thumbnail 
-data other than the standard 'image' field. If that's what you need, simply make
-sure that you set the `download_thumbs` parameter to true when you create the model
-and standard thumbnails will be automatically downloaded. This method is either used
-for linked thumb fields or if you want to download thumbnails for external model data
-that doesn't come from Shotgun.
-
-```
-sg_model_obj._request_thumbnail_download( item, field, url, entity_type, entity_id )
-````
-
-**Parameters & Return Value** 
-
-* `QStandardItem item` - StandardItem to request download for.
-* `str field` - Shotgun field where the thumbnail is stored. This is typically 'image' but
-  can also for example be 'sg_sequence.Sequence.image'.
-* `str url` - Thumbnail url as returned by Shotgun
-* `str entity_type` - Shotgun entity type
-* `int entity_id` - Shotgun entity id
-
-
-
-
-
-
-### Protected methods to be implemented by subclasses
-
-These methods are not required to be implemented by deriving classes, but in case you need
-to do advanced customization, the below methods provide a lot of flexibility.
-
-
-### sg_model_obj.\_populate_item()
-
-Whenever an item is constructed, this methods is called. It allows subclasses to intercept
-the construction of a QStandardItem and add additional metadata or make other changes
-that may be useful. Nothing needs to be returned.
-This is typically used if you retrieve additional fields alongside the standard "name" field
-and you want to put those into various custom data roles. These custom fields on the item
-can later on be picked up by custom (delegate) rendering code in the view.
-
-```
-sg_model_obj._populate_item( item, sg_data )
-```
-
-**Parameters & Return Value** 
-
-* `QStandardItem item` - QStandardItem that is about to be added to the model. This has been primed
-  with the standard settings that the ShotgunModel handles.
-* `dict sg_data` - Shotgun data dictionary that was received from Shotgun given the fields and 
-  other settings specified in `_load_data()`.
-
-
-
-### sg_model_obj.\_populate_default_thumbnail()
+    # signal that gets emitted whenever the model deems it appropriate to 
+    # indicate that data is being loaded. Note that this signal is not 
+    # emitted every time data is loaded from Shotgun, but only when there 
+    # is no cached data available to display. This signal can be useful if
+    # an implementation wants to set up a custom overlay system instead
+    # of or in addition to the built in one that is provided via 
+    # the set_overlay_parent() method.
+    progress_spinner_start = QtCore.Signal()
+    
+    # conversely, an end signal is being emitted every time a progress spinner
+    # should be deactivated. 
+    progress_spinner_end = QtCore.Signal()
+
+    def __init__(self, parent, overlay_widget, download_thumbs=True, schema_generation=0):
+        """
+        Constructor. This will create a model which can later be used to load
+        and manage Shotgun data.
         
-Called whenever an item is originally born, either because a shotgun query returned it
-or because it was loaded as part of a cache load from disk. This method will by default
-set up all brand new fresh items with an empty thumbail.
-Later on, if the model was instantiated with the `download_thumbs` parameter set to `True`,
-the standard 'image' field thumbnail will be automatically downloaded for all items (or
-picked up from local cache if possible). When these real thumbnails arrive, the
-`_populate_thumbnail()` method will be called.
-This method can be useful if you want to control both the visual state of an entity which
-does not have a thumbnail in Shotgun and the state before a thumbnail has been downloaded.
+        :param parent: Parent object.
+        :param overlay_widget: Widget on which the spinner/info overlay should be positioned.
+        :param download_thumbs: Boolean to indicate if this model should attempt 
+                                to download and process thumbnails for the downloaded data.
+        :param schema_generation: Schema generation index. If you are changing the format 
+                                  of the data you are retrieving from Shotgun, and therefore
+                                  want to invalidate any cache files that may already exist
+                                  in the system, you can increment this integer.
         
-```
-sg_model_obj._populate_default_thumbnail( item )
-```
-
-**Parameters & Return Value** 
-
-* `QStandardItem item` - QStandardItem that is about to be added to the model. This has been primed
-  with the standard settings that the ShotgunModel handles.
-
-
-
-### sg_model_obj.\_populate_thumbnail()
-
-Called whenever the real thumbnail for an item exists on disk. The following 
-execution sequence typically happens:
-
-- `QStandardItem` is created, either through a cache load from disk or 
-  from a payload coming from the Shogun API.
-- After the item has been set up with its associated Shotgun data, 
-  `_populate_default_thumbnail()` is called to set up a default thumbnail.
-  This will provide an empty thumbnail by default but can be subclassed.
-- The model will now start looking for the real thumbail.
-  - If the thumbnail is already cached on disk, `_populate_thumbnai()` is
-    called very soon.
-  - If there isn't a thumbnail associated, `_populate_thumbnail()` will not
-    be called.
-  - If there isn't a thumbnail cached, the model will asynchronously download
-    the thumbnail from Shotgun and then (after some time) call `_populate_thumbnail()`.
-
-This method will be called for standard thumbnails if the model has been 
-instantiated with the download_thumbs flag set to be true. It will be called for 
-items which are associated with shotgun entities (in a tree data layout, this is typically 
-leaf nodes). It will also be called once the data requested via `_request_thumbnail_download()`
-arrives.
-This method makes it possible to control how the thumbnail is applied and associated
-with the item. The default implementation will simply set the thumbnail to be icon
-of the item, but this can be altered by subclassing this method.
-
-
-```
-sg_model_obj._populate_thumbnail( item, field, path )
-```
-
-**Parameters & Return Value** 
-
-* `QStandardItem item` - QStandardItem which is associated with the given thumbnail
-* `string field` - The Shotgun field which the thumbnail is associated with.
-* `string path` - A path on disk to the thumbnail. This is a file in jpeg format.
-
+        """
+        ShotgunModel.__init__(self, parent, download_thumbs, schema_generation)
         
+        # set up our spinner UI handling
+        self.__overlay = ShotgunOverlayWidget(overlay_widget)
+        self._is_in_spin_state = False
+        self._cache_loaded = False
         
+        # set up some model signals etc.
+        self.data_refreshed.connect(self.__on_data_refreshed)
+        self.data_refresh_fail.connect(self.__on_data_refresh_fail)
         
-### sg_model_obj.\_before_data_processing()        
+    ########################################################################################
+    # protected methods not meant to be subclassed but meant to be called by subclasses
+    
+    def _load_data(self, entity_type, filters, hierarchy, fields, order=None, seed=None):
+        """
+        Overridden from ShotgunModel. 
+        """
+        # reset overlay
+        self.__overlay.hide(hide_errors=True)
+        # call base class
+        self._cache_loaded = ShotgunModel._load_data(self, entity_type, filters, hierarchy, fields, order, seed)
+        return self._cache_loaded        
+    
+    def _refresh_data(self):
+        """
+        Overridden from ShotgunModel.
+        """
+        if not self._cache_loaded:
+            # we are doing asynchronous loading into an uncached model.            
+            # start spinning
+            self.__overlay.start_spin()    
+            # signal to any external listeners
+            self.progress_spinner_start.emit()
+            self._is_in_spin_state = True
+        # call base class
+        return ShotgunModel._refresh_data(self)
+    
+    def _hide_overlay_info(self):
+        """
+        Hides any overlay that is currently shown, except for error messages.
+        """
+        self.__overlay.hide(hide_errors=False)
         
-Called just after data has been retrieved from Shotgun but before any processing
-takes place. This makes it possible for deriving classes to perform summaries, 
-calculations and other manipulations of the data before it is passed on to the model
-class. 
-                
-```
-sg_model_obj._before_data_processing( sg_data_list )
-```
-
-**Parameters & Return Value** 
-
-* `list sg_data_list` - list of shotgun dictionaries, as retunrned by the find() call.
-* **Returns:** Should return a list of shotgun dictionaries, on the same form as the input.
+    def _show_overlay_pixmap(self, pixmap):
+        """
+        Show an overlay status message in the form of a pixmap.
+        This is for example useful if a particular query doesn't return any results.
+        If an error message is already being shown, the pixmap will not 
+        replace the error message. 
         
+        :param pixmap: QPixmap object containing graphic to show.
+        """
+        self.__overlay.show_message_pixmap(pixmap)
+
+    def _show_overlay_info_message(self, msg):
+        """
+        Show an overlay status message.
+        If an error is already displayed, 
+        this info message will not be shown.
+        
+        :param msg: message to display
+        :returns: True if the message was shown, False if not.
+        """
+        self.__overlay.show_message(msg)
+        
+    def _show_overlay_error_message(self, msg):
+        """
+        Show an overlay error message.
+        
+        :param msg: error message to display
+        """
+        self.__overlay.show_error_message(msg)
 
 
-### sg_model_obj.\_load_external_data()
 
-Called whenever the model needs to be rebuilt from scratch. This is called prior 
-to any shotgun data is added to the model. This makes it possible for deriving classes
-to add custom data to the model in a very flexible fashion. Such data will not be 
-cached by the ShotgunModel framework.
 
-```
-sg_model_obj._load_external_data()
-```
 
-**Parameters & Return Value** 
+## Class ShotgunModel API Reference
 
-* **Returns:** A list of `QStandardItem` objects.
+
+
+
+
 
 
 
@@ -506,11 +348,6 @@ The principle is that you derive a custom delegate class from the `WidgetDelegat
 This class contains for simple methods that you need to implement. As part of this you can also control the flow of 
 data from the model into the widget each time it is being drawn, allowing for complex data to be easily passed from 
 Shotgun via the model into your widget.
-
-<center>
-<img src='widget_overview.png' class='drop-shadow'>
-</center>
-
 For consistency, the framework also contains a number of standard widgets. Using these will provide you with a 
 consistent looking set of visual components.
 
@@ -869,13 +706,7 @@ self._settings_manager.store("ui_launched", True, self._settings_manager.SCOPE_E
 
 The progress overlay module provides a standardized progress overlay widget which 
 can easily be placed on top of any other QWidget to indicate that work is happening
-and potentially report messages back to the user. 
-
-<center>
-<img src='overlay_overview.png' class='drop-shadow'>
-</center>
-
-Once you have instantiated and 
+and potentially report messages back to the user. Once you have instantiated and 
 placed it on top of another widget, you can execute various methods to control its state.
 
 
@@ -901,7 +732,7 @@ finally:
 ```
 
 Please note that the example above is crude and for heavy computational work we recommend
-an asynchronous appraoch with a worker thread for better UI responsiveness.
+an asynchronous approach with a worker thread for better UI responsiveness.
 
 ## API Reference
 
