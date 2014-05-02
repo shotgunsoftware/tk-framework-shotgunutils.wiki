@@ -146,7 +146,13 @@ code:
 ### Datetime objects and the Shotgun API
 
 Because of issues with serialization, please note that datetime objects returned by the Shotgun API are
-automatically converted to unix timestamps by the model.
+automatically converted to unix timestamps by the model. If you want to convert a unix time stamp
+to a string, you can use the following code:
+
+```python
+import datetime
+date_str = datetime.datetime.fromtimestamp(unix_time).strftime('%Y-%m-%d %H:%M')
+```
 
 
 
