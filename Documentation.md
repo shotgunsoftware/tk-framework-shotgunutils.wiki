@@ -359,6 +359,16 @@ Signal which gets emitted whenever the model loads cache data.
 this typically follows shortly after a query changed signal, if 
 cache data is available.
 
+### Signal data_refreshing
+
+```
+data_refreshing()
+```
+
+Signal which gets emitted whenever the model starts to refresh its
+shotgun data. This is emitted from `_refresh_data()` at the beginning of a refresh operaton. 
+Useful signal if you want to present a loading indicator of some kind.
+
 ### Signal data_refreshed
 
 ```
