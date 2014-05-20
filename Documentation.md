@@ -13,6 +13,8 @@ be used independently:
 - A progress overlay module provides a standardized progress overlay widget which 
   can easily be placed on top of any other QWidget to indicate that work is happening
   and potentially report messages back to the user.
+- An asynchronous shotgun data receiver which makes it easy to work with background queries
+  and thumbnail retrieval
 
 In the following documentation sections, each module is presented in detail with API
 reference and code examples.
@@ -1319,4 +1321,242 @@ overlay_obj.hide(hide_errors=True)
 
 * `bool hide_errors` - If this flag is set to false, the hide operation will only
   hide the overlay in case no errors have been reported.
+   
+
+   
+   
+
+   
+# Shotgun Data Retriever
+
+The Shotgun data retriever makes it easy to pull in shotgun data and 
+thumbnails in a background thread. It will also managing caching of thumbnails 
+on disk so that they don't need to be retrieved over and over again.
+
+You use it like this:
+
+```python
+
+# example of how the overlay can be used within your app code
+
+# import the module - note that this is using the special
+# import_framework code so it won't work outside an app
+sg_data = sgtk.platform.import_framework("tk-framework-shotgunutils", "shotgun_data") 
+
+class ExampleWidget(QtGui.QWidget):
+
+    def __init__(self):
+
+        QtGui.QWidget.__init__(self)
+                
+        self.ui = Ui_Dialog()
+        self.ui.setupUi(self)
+        
+        # set up data retriever
+        self.__sg_data = sg_data.ShotgunDataRetriever(self)
+        self.__sg_data.work_completed.connect( self.__on_worker_signal)
+        self.__sg_data.work_failure.connect( self.__on_worker_failure)
+
+        # and start its thread!
+        self.__sg_data_retriever.start()
+
+        # do an async request
+        self._find_uid = self.__sg_data.execute_find("Shot", [], ["code])
+
+
+    def closeEvent(self, event):
+        """
+        Executed when the widget dialog is closed.
+        """
+        # gracefully stop our data retriever. This call
+        # will block util the currently processing request has completed.
+        self.__sg_data_retriever.stop()
+
+        # okay to close dialog
+        event.accept()
+
+    def __on_worker_failure(self, uid, msg):
+        """
+        Asynchronous callback - the worker thread errored.
+        """        
+        print "Error: %s" % msg        
+     
+    def __on_worker_signal(self, uid, request_type, data):
+        """
+        Signaled whenever the worker completes something.
+        """
+        print "Data arrived: %s" % data 
+```
+
+
+## API Reference for ShotgunDataRetriever
+
+
+Asynchronous data retrieve class which can be used to retrieve data 
+and thumbnails from Shotgun and from disk thumbnail cache.
+
+The class manages a queue where you can add various requests.
+Requests are queued up using the `execute_find()` and 
+`request_thumbnail()` methods.
+
+Requests are executed in the following priority order:
+
+- First any thumbnails that are already cached on disk are handled.
+- Next, shotgun `find()` queries are handled.
+- Lastly thumbnail downloads are handled.
+
+The thread will emit `work_completed` and `work_failure` signals
+when tasks are completed (or fail).
+
+The `clear()` method will clear the current queue. The currently 
+processing item will finish processing and may send out signals
+even after a clear. Make sure you call the stop() method 
+prior to destruction in order for the system to gracefully shut down.
+
+
+### Signal work_completed
+
+```
+work_completed(uid, request_type, data_dict)
+```
+
+Signal that is emitted every time a requested task has completed.
+
+- `uid` is a unique id which matches the unique id returned by the corresponding request call.
+
+- `request_type` is a string denoting the type of request this event is 
+   associated with. It can be either `find` or `thumbnail`.
+
+- `data_dict` is a dictionary containing the payload of the request. 
+  It will be different depending on what type of request it is.
+  For `find()` requests, the `data_dict` will be on the form
+  `{"sg": data }`, where `data` is the data returned by the Shotgun API.
+  For thumbnail requests, the data dict will be on the form
+  `{"thumb_path": path}`, where `path` is a path to a location
+  on disk where the thumbnail can be accessed. 
+
+
+### Signal work_failure
+
+```
+work_completed(uid, error_message)
+```
+
+Signal that is emitted every time a requested task has failed.
+
+- `uid` is a unique id which matches the unique id returned by the corresponding request call.
+
+- `error_message` is a string which contains information about the failure.
+
+
+
+
+
+### ShotgunDataRetriever Constructor
+
+Constructor. This will create a new thread instance. Once instantiated, you need to 
+start the thread by executing `start()`.
+
+```
+ShotgunDataRetriever(parent=None)
+```
+
+**Constructor Parameters** 
+
+* `QObject parent` - Parent object.
+
+
+### set_shotgun_connection()
+
+Specify the shotgun api instance this model should use to communicate
+with Shotgun. If not specified, each instance will instantiate its
+own connection, via toolkit. The behavior where each instance has its own
+connection is generally recommended for thread safety reasons since 
+the Shotgun API isn't natively threadsafe.
+
+We strongly recommend that the API instance passed in here is not used
+in any other threads since this may lead to undefined behaviour.
+
+```
+sg_data_obj.set_shotgun_connection( sg )
+```
+
+**Parameters & Return Value** 
+
+* `Shotgun sg` - Shotgun API instance.
+
+
+### clear()
+    
+Clears the queue. Any currently processing item will complete 
+without interruption, and signals will be sent out for these items.
+
+```
+sg_data_obj.destroy()
+```
+
+
+### stop()
+    
+Gracefully stop the receiver.
+
+Once `stop()` has been called, the object needs to be discarded. 
+This is a blocking call. It will synchronounsly wait 
+until any potential currently processing item has completed.
+
+```
+sg_data_obj.stop()
+```
+
+
+
+
+### execute_find()
+
+Add a Shotgun API find query to the queue.
+
+The query will be queued up and once processed, either a 
+work_completed or work_failure signal will be emitted. 
+
+```
+sg_data_obj.execute_find(entity_type, filters, fields, order = None)
+```
+
+**Parameters & Return Value** 
+
+* `str entity_type` - Shotgun entity type
+* `list filters` - List of find filters to pass to Shotgun find call
+* `list fields` - List of fields to pass to Shotgun find call
+* `list order` - List of order dicts to pass to Shotgun find call
+* **Returns:** A unique identifier string representing this request. This identifier is also 
+  part of the payload sent via the `work_completed` and `work_failure` signals, making it possible to match them up.
+
+
+### request_thumbnail()
+
+Adds a Shotgun thumbnail request to the queue. 
+
+If a cached version of the thumbnail exists, this will be returned.
+If not, the Shotgun will be downloaded from Shotgun.
+
+```
+sg_data_obj.request_thumbnail(url, entity_type, entity_id, field)
+```
+
+**Parameters & Return Value** 
+
+* `str url` - The thumbnail url string that is associated with this thumbnail. This is 
+              the field value as returned by a Shotgun query.
+* `str entity_type` - Shotgun entity type with which the thumb is associated. 
+* `int entity_id` - Shotgun entity id with which the thumb is associated. 
+* `str field` - Thumbnail field. Normally `image` but could also for example
+  be a deep link field such as `sg_sequence.Sequence.image`.
+              
+              
+* **Returns:** A unique identifier string representing this request. This identifier is also 
+  part of the payload sent via the `work_completed` and `work_failure` signals, making it possible to match them up.
+
+
+
+
    
