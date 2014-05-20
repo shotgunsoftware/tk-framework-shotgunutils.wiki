@@ -3,6 +3,13 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v1.0.10
+Data refreshing signal and bug fix for simpleshotgunmodel.
+
+*Details:*
+New data_refreshing signal emitted when data starts refreshing (thanks Tony!)
+Bug fix for how simpleshotgunmodel passes on hierarchy.
+
 # v1.0.9
 Bug fixes for PyQt4 and fixed an interface typo.
 
@@ -47,6 +54,8 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
+
+
 
 
 
