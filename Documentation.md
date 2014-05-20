@@ -1330,14 +1330,17 @@ overlay_obj.hide(hide_errors=True)
 # Shotgun Data Retriever
 
 The Shotgun data retriever makes it easy to pull in shotgun data and 
-thumbnails in a background thread. It will also managing caching of thumbnails 
+thumbnails in a background thread. It also manages caching of thumbnails 
 on disk so that they don't need to be retrieved over and over again.
 
-You use it like this:
+You start the worker thread, then you can submit a series of requests which 
+will be handled by the data object. Each time data arrives, a signal is emitted with
+the details of the data. Each object will by default have its own Shotgun API connection.
+Requests are prioritised so according to their priority. For example, find() queries will
+always take precedence over shotgun thumbnail downloads. 
+   
 
 ```python
-
-# example of how the overlay can be used within your app code
 
 # import the module - note that this is using the special
 # import_framework code so it won't work outside an app
@@ -1361,7 +1364,7 @@ class ExampleWidget(QtGui.QWidget):
         self.__sg_data_retriever.start()
 
         # do an async request
-        self._find_uid = self.__sg_data.execute_find("Shot", [], ["code])
+        self._find_uid = self.__sg_data.execute_find("Shot", [], ["code"])
 
 
     def closeEvent(self, event):
@@ -1394,7 +1397,6 @@ class ExampleWidget(QtGui.QWidget):
 
 Asynchronous data retrieve class which can be used to retrieve data 
 and thumbnails from Shotgun and from disk thumbnail cache.
-
 The class manages a queue where you can add various requests.
 Requests are queued up using the `execute_find()` and 
 `request_thumbnail()` methods.
@@ -1407,7 +1409,6 @@ Requests are executed in the following priority order:
 
 The thread will emit `work_completed` and `work_failure` signals
 when tasks are completed (or fail).
-
 The `clear()` method will clear the current queue. The currently 
 processing item will finish processing and may send out signals
 even after a clear. Make sure you call the stop() method 
