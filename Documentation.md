@@ -142,13 +142,25 @@ code:
 ### Datetime objects and the Shotgun API
 
 Because of issues with serialization, please note that datetime objects returned by the Shotgun API are
-automatically converted to unix timestamps by the model. If you want to convert a unix time stamp
-to a string, you can use the following code:
+automatically converted to unix timestamps by the model. A unix timestamp is the number of seconds since
+1 Jan 1971, in the UTC time zone. 
 
-```python
-import datetime
-date_str = datetime.datetime.fromtimestamp(unix_time).strftime('%Y-%m-%d %H:%M')
+
+When you are pulling data from the shotgun model and want to convert this unix timestamp
+to a *local* timezone object, which is typically what you want when you are 
+displaying a value on screen, use the following code:
+
 ```
+import datetime
+local_datetime = datetime.datetime.fromtimestamp(unix_time)
+```
+
+Furthermore, if you want to turn that into a nicely formatted string:
+
+```
+time_str = local_datetime.strftime('%Y-%m-%d %H:%M')
+```
+
 
 
 
