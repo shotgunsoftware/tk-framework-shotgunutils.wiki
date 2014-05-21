@@ -1061,6 +1061,7 @@ sg_data_obj.execute_find(entity_type, filters, fields, order = None)
   part of the payload sent via the `work_completed` and `work_failure` signals, making it possible to match them up.
 
 
+
 ### request_thumbnail()
 
 Adds a Shotgun thumbnail request to the queue. 
@@ -1068,17 +1069,8 @@ Adds a Shotgun thumbnail request to the queue.
 If a cached version of the thumbnail exists, this will be returned.
 If not, the Shotgun will be downloaded from Shotgun.
 
-This method accepts both a simple syntax, where the url only is specified, 
-and an advanced syntax, where data describing how the url can be retrieved 
-is included. Because thumbnail urls often have an expiry time, ensure to
-pass the extended arguments list if there is any possibility that the 
-the time between the API call in which the url was retrieved and the when
-the thumbnail is accessed is greater than the timeout (usually a couple of 
-minutes). By using the extended syntax, the url will be re-downloaded prior to 
-download, thereby ensuring that the url is up to date.
-
 ```
-sg_data_obj.request_thumbnail(url, entity_type=None, entity_id=None, field=None)
+sg_data_obj.request_thumbnail(url, entity_type, entity_id, field)
 ```
 
 **Parameters & Return Value** 
@@ -1095,6 +1087,34 @@ sg_data_obj.request_thumbnail(url, entity_type=None, entity_id=None, field=None)
   part of the payload sent via the `work_completed` and `work_failure` signals, making it possible to match them up.
 
 
+### download_thumbnail()
+
+Static method which synchronously downloads a thumbnail given a Shotgun thumbnail url.
+
+
+```
+ShotgunDataRetriever.request_thumbnail(url, bundle)
+```
+
+Convenience and compatibility method for quick and easy synchrnous thumbnail download.
+This will retrieve a shotgun thumbnail given a url - if it already exists in the cache, 
+a path to it will be returned instantly. If not, it will be downloaded from Shotgun, 
+placed in the standard cache location on disk and its path will be returned.
+
+This is a helper method meant to make it easy to port over synchronous legacy 
+code - for a better solution, we recommend using the thumbnail retrieval
+that runs in a background thread.
+
+Bcause Shotgun thumbnail urls have an expiry time, make sure to only
+pass urls to this method that have been very recently retrieved via a Shotgun find call.
+
+
+**Parameters & Return Value** 
+
+* `str url` - The thumbnail url string that is associated with this thumbnail. This is 
+              the field value as returned by a Shotgun query.
+* `Bundle bundle` - App, Framework or Engine object requesting the download.                 
+* **Returns:** A path to the thumbnail on disk. 
 
 
    
