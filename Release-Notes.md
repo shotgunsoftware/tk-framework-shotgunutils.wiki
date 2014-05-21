@@ -3,6 +3,21 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v2.0.0
+Moved UI related modules into a separate widgets framework.
+
+*Details:*
+Please note that this is a breaking change - hence the major version number increase!
+This release has removed the shotgun_view, overlay_widget and help_screen modules.
+These are now located in tk-framework-qtwidgets instead for better separation.
+In addition to this, the following smaller changes were carried out:
+- A shotgun_data module was added. This was previously a private part of the 
+  shotgun model, but has now become a first class citizen of the framework.
+  This module makes it easy to do asynchronous shotgun queries and also manages
+  caching and retrieval of shotgun thumbnails.
+- Changed the framework icon
+- Improved some documentation relating to time zone management.
+
 # v1.0.10
 Data refreshing signal and bug fix for simpleshotgunmodel.
 
@@ -54,6 +69,8 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
+
+
 
 
 
