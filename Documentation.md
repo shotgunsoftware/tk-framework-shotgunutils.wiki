@@ -120,7 +120,7 @@ The simple setup outlined above could be extended in the following ways:
 - If you want to cull out items from the model, for example only to show items matching a particular
   search criteria, use a Proxy Model (typically `QSortFilterProxyModel`).
 - If you want to control the way items are displayed in the view, consider using the Shotgun delegates
-  module documented below.
+  module which is part of the Qtwidgets framework.
   
   
 ## Data Items
@@ -147,12 +147,12 @@ automatically converted to unix timestamps by the model. A unix timestamp is the
 
 
 When you are pulling data from the shotgun model and want to convert this unix timestamp
-to a *local* timezone object, which is typically what you want when you are 
-displaying a value on screen, use the following code:
+to a *local* timezone object, which is what you would get from the Shotgun API, use the following code:
 
 ```
 import datetime
-local_datetime = datetime.datetime.fromtimestamp(unix_time)
+from tank_vendor import shotgun_api3
+local_datetime = datetime.datetime.fromtimestamp(unix_time, shotgun_api3.sg_timezone.LocalTimezone())
 ```
 
 Furthermore, if you want to turn that into a nicely formatted string:
@@ -227,7 +227,7 @@ model_obj.load_data(entity_type, filters=None, fields=None)
 Convenience wrapper around the `ShotgunModel` class which adds spinner and error reporting overlay functionality.
 Where the `ShotgunModel` is a classic model class which purely deals with data, this class connects with a 
 `QWidget` in order to provide progress feedback whenever necessary. Internally, it holds an instance of 
-the `ShotgunOverlayWidget` widget described further down in this documentation and will show this whenever 
+the `ShotgunOverlayWidget` widget (which is part of the QtWidgets framework) and will show this whenever 
 there is no data to display in the view. This means that it is straight forward to create shotgun views with a 
 spinner on top indicating when data is being loaded and where any errors are automatically reported to the user. 
 
