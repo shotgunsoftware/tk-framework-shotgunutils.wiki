@@ -3,6 +3,19 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v2.0.1
+Minor bug fixes and adjustments.
+
+*Details:*
+- Cache now correctly responds whena thumbnail is updated. Previously thumbnail updates were ignored.
+- Added improved trapping of use case where cache comparisons fail due to strange values in cache.
+  This attempts to resolve of at least work around a long standing issue where NULL errors would appear
+  infrequently when the loader was retrieving its content.
+- Multi entity values are now formatted as a comma separated list. Previously these were printed out in their "raw"
+  form, as a list of link dictionaries.
+- Items with their name field set to None are now displayed as "Unnamed Asset" rather than just "Unnamed".
+- Cache writer now explicitly closes its cache file handle.
+
 # v2.0.0
 Moved UI related modules into a separate widgets framework.
 
@@ -69,6 +82,8 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
+
+
 
 
 
