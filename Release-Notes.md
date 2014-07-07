@@ -4,10 +4,10 @@ bugs we have fixed, features we have added and things that may have changed. If 
 questions about a particular release, don't hesitate to contact our support team!
 
 # v2.0.4
-Minor administrative adjustment: This framework not requires core v0.14.58 or greater to correctly handle installation in certain setups.
+Minor administrative adjustment: This framework now requires core v0.14.58 or greater to correctly handle installation in certain setups.
 
 # v2.0.3
-Fixed a bug which was preventing some I/O warning messages to be emitted.
+Fixed a bug which was preventing some I/O warning messages from being emitted.
 
 # v2.0.2
 Fixed a bug relating to unicode conversion.
