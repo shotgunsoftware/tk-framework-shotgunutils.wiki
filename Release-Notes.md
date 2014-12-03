@@ -3,6 +3,17 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v2.0.6
+Improved storage logic for cache files.
+
+*Details:*
+
+While this update will work with pre-015 cores (where cache files will
+be stored in the pipeline configuration cache directory), it is really
+intended as a 0.15 followup, attempting to resolve some things related
+to the cache storage:
+
+
 # v2.0.5
 Fixed a bug causing some thumbnail comparisons to fail.
 
@@ -101,6 +112,8 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
+
+
 
 
 
