@@ -13,6 +13,19 @@ be stored in the pipeline configuration cache directory), it is really
 intended as a 0.15 followup, attempting to resolve some things related
 to the cache storage:
 
+- sg data caches are now stored in the official bundle cache location,
+allowing clients to customize the location of cache data. In addition,
+it also creates a more clear, standardized structure and resolves
+potential buildup of cache files in temp storage, which sometimes is
+highly limited by design.
+
+- we have seen potential evidence of md5 cache collisions with the
+current implementation, where a large number of parameters are squeezed
+into a single string that is md5 hashed. This change breaks out the
+structure further and hopefully no collisions should appear.
+
+- improved I/O handling around cache writes.
+
 
 # v2.0.5
 Fixed a bug causing some thumbnail comparisons to fail.
