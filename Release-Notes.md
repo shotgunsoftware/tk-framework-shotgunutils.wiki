@@ -7,6 +7,7 @@ questions about a particular release, don't hesitate to contact our support team
 Memory related bug fixes and improved cache path structure.
 
 *Details:*
+
 Improved workarounds for a known pyside/qt issue where clearing and
 resetting of models will result in dangling pointers on the PySide side.
 This change implements close() and reset() for the Shotgun Model in the
