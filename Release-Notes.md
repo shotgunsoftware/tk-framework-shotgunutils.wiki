@@ -4,12 +4,6 @@ bugs we have fixed, features we have added and things that may have changed. If 
 questions about a particular release, don't hesitate to contact our support team!
 
 # v2.1.2
-Added migration from old to new thumb structure.
-
-# v2.1.1
-Tweaks to thumbnail caching logic.
-
-# v2.1.0
 Memory related bug fixes and improved cache path structure.
 
 *Details:*
@@ -34,6 +28,10 @@ result in an even distribution of thumbnails on disk.
 Paths logic for shotgun caches have been updated as well in order to
 avoid `MAX_PATH` on windows (260 char limitation). Warnings are emitted if
 the paths are getting close.
+
+The code attempts to move thumbnail files from the old to the new 
+path cache structure if possible in the interest of saving disk space
+and bandwidth.
 
 
 # v2.0.6
