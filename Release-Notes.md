@@ -3,6 +3,17 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v2.1.3
+Various changes and tweaks to the ShotgunModel class.
+
+*Details:*
+
+- Signals are now blocked during ShotgunModel destruction to avoid instability
+- Changed a couple of members/methods to be protected rather than private
+- Added an  method to easily get a QModelIndex from an entity
+- Exposed an  property that returns the list of entity ids in the model
+
+
 # v3.0.1
 Initial pre-release v3.x for testing with File Manager v2
 
@@ -159,6 +170,8 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
+
+
 
 
 
