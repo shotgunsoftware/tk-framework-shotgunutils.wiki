@@ -3,6 +3,14 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v2.1.4
+Fixed a race condition in SgDataRetriever.
+
+*Details:*
+
+Fixed a race condition in SgDataRetriever. This happens if you try to set the Shotgun connection after starting the thread.
+
+
 # v2.1.3
 Various changes and tweaks to the ShotgunModel class.
 
@@ -170,6 +178,8 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
+
+
 
 
 
