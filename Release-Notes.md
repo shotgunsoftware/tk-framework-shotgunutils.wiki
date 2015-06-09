@@ -3,6 +3,15 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v2.2.0
+Added methods for better overlay access and schema retrieval.
+
+*Details:*
+
+- The shotgun asynchronous data fetcher now supports Shotgun schema retrieval via a new get_schema() method.
+- The overlay model now exposes spinner access via a _show_overlay_spinner() method.
+
+
 # v2.1.4
 Fixed a race condition in SgDataRetriever.
 
@@ -178,6 +187,8 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
+
+
 
 
 
