@@ -3,6 +3,19 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v2.3.0
+Added additional methods for async data access and retrieval
+
+*Details:*
+
+- Schema method now combines both schema_read and schema_entity_read
+- execute_find() call in sg data fetcher now supports arbitrary arguments that are being dispatched to sg.find()
+- Added delete, update and create methods to async data fetcher
+- Added method which allows for the execution of an arbitrary method in the async data fetcher
+- Fixed an issue where the wrong request_type was being returned for thumbnails.
+
+
+
 # v2.2.0
 Added methods for better overlay access and schema retrieval.
 
@@ -187,6 +200,8 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
+
+
 
 
 
