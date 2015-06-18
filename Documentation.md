@@ -1081,6 +1081,33 @@ sg_data_obj.execute_delete(*args, **kwargs)
   part of the payload sent via the `work_completed` and `work_failure` signals, making it possible to match them up.
 
 
+### get_schema()
+
+Adds a shotgun schema request of a method to the queue. 
+The Shotgun API methods `schema_read()` and `schema_entity_read()`
+will be executed.
+
+The query will be queued up and once processed, either a 
+work_completed or work_failure signal will be emitted. 
+
+
+```
+sg_data_obj.get_schema(project_id=None)
+```
+
+**Parameters & Return Value** 
+
+* `project_id` - If specified, the schema listing returned will be 
+  constrained by the schema settings for  the given project.              
+* **Returns:** A unique identifier string representing this request. This identifier is also 
+  part of the payload sent via the `work_completed` and `work_failure` signals, making it possible to match them up.
+
+
+
+
+
+
+
 ### execute_method()
 
 Adds the generic execution of a method to the queue.
@@ -1104,6 +1131,7 @@ sg_data_obj.execute_method(method, data)
               
 * **Returns:** A unique identifier string representing this request. This identifier is also 
   part of the payload sent via the `work_completed` and `work_failure` signals, making it possible to match them up.
+
 
 
 
