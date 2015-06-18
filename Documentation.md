@@ -1081,6 +1081,37 @@ sg_data_obj.execute_delete(*args, **kwargs)
   part of the payload sent via the `work_completed` and `work_failure` signals, making it possible to match them up.
 
 
+### execute_method()
+
+Adds the generic execution of a method to the queue.
+
+The specified method will be called on the form `method(sg, data)`,
+where `sg` is a shotgun API instance and `data` is a dictionary 
+with specific data that the method needs.
+
+The query will be queued up and once processed, either a 
+work_completed or work_failure signal will be emitted. 
+
+
+```
+sg_data_obj.execute_method(method, data)
+```
+
+**Parameters & Return Value** 
+
+* `method` - Method to execute
+* `dict data` - Data to pass to the executing method.              
+              
+* **Returns:** A unique identifier string representing this request. This identifier is also 
+  part of the payload sent via the `work_completed` and `work_failure` signals, making it possible to match them up.
+
+
+
+
+
+
+
+
 
 ### request_thumbnail()
 
