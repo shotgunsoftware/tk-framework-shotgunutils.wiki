@@ -265,6 +265,13 @@ ShotgunOverlayModel(parent, overlay_widget, download_thumbs=True, schema_generat
   you are retrieving from Shotgun, and therefore want to invalidate any cache files that may already exist
   in the system, you can increment this integer.
 
+### _show_overlay_spinner()
+
+Shows the associated overlay spinner.
+
+```
+model_obj._show_overlay_spinner()
+```
 
 
 ### _hide_overlay_info()
