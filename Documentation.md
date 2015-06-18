@@ -945,7 +945,7 @@ class ExampleWidget(QtGui.QWidget):
 Asynchronous data retrieve class which can be used to retrieve data 
 and thumbnails from Shotgun and from disk thumbnail cache.
 The class manages a queue where you can add various requests.
-Requests are queued up using the `execute_find()` and 
+Requests are queued up using for example the `execute_find()` and 
 `request_thumbnail()` methods.
 
 Requests are executed in the following priority order:
@@ -1059,23 +1059,24 @@ sg_data_obj.stop()
 
 
 
-### execute_find()
+### execute_find/create/update/delete 
 
-Add a Shotgun API find query to the queue.
+Add a Shotgun API crud query to the queue.
 
 The query will be queued up and once processed, either a 
 work_completed or work_failure signal will be emitted. 
 
 ```
-sg_data_obj.execute_find(entity_type, filters, fields, order = None)
+sg_data_obj.execute_find(*args, **kwargs)
+sg_data_obj.execute_create(*args, **kwargs)
+sg_data_obj.execute_update(*args, **kwargs)
+sg_data_obj.execute_delete(*args, **kwargs)
 ```
 
 **Parameters & Return Value** 
 
-* `str entity_type` - Shotgun entity type
-* `list filters` - List of find filters to pass to Shotgun find call
-* `list fields` - List of fields to pass to Shotgun find call
-* `list order` - List of order dicts to pass to Shotgun find call
+* `*args` / `**kwargs` - The method accepts the same parameters as the 
+  `find/create/update/delete` methods in the Shotgun API.
 * **Returns:** A unique identifier string representing this request. This identifier is also 
   part of the payload sent via the `work_completed` and `work_failure` signals, making it possible to match them up.
 
