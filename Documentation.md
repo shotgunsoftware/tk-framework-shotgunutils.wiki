@@ -625,8 +625,7 @@ sg_model_obj._refresh_data()
 ### \_request_thumbnail_download()
 
 Request that a thumbnail is downloaded for an item. If a thumbnail is successfully
-retrieved, either from disk (cached) or via shotgun, the method `_populate_thumbnail()`
-will be called. If you want to control exactly how your shotgun thumbnail is 
+retrieved, either from disk (cached) or via shotgun, the methods `_populate_thumbnail()` or `_populate_thumbnail_image()` will be called. If you want to control exactly how your shotgun thumbnail is 
 to appear in the UI, you can subclass this method. For example, you can subclass
 this method and perform image composition prior to the image being added to 
 the item object.
@@ -707,7 +706,7 @@ Later on in the data load cycle, if the model was instantiated with the
 `download_thumbs` parameter set to True,
 the standard Shotgun `image` field thumbnail will be automatically downloaded for all items (or
 picked up from local cache if possible). When these real thumbnails arrive, the
-`_populate_thumbnail()` method will be called.
+`_populate_thumbnail()` or `_populate_thumbnail_image()` method will be called.
 
         
 ```
@@ -737,10 +736,14 @@ sg_model_obj._finalize_item( item )
 
 
 
-### \_populate_thumbnail()
+### \_populate_thumbnail() / \_populate_thumbnail_image()
 
-Called whenever the real thumbnail for an item exists on disk. The following 
-execution sequence typically happens:
+Called whenever the real thumbnail for an item exists on disk. If the model
+was constructed with `bg_load_thums` set to False, `_populate_thumbnail()` 
+is called. If `bg_load_thumbs` was set to True, `_populate_thumbnail_image()`
+is called instead.
+
+The following execution sequence typically happens:
 
 - `QStandardItem` is created, either through a cache load from disk or 
   from a payload coming from the Shogun API.
@@ -749,12 +752,13 @@ execution sequence typically happens:
   up a default thumbnail that will be shown while potential real thumbnail
   data is being loaded.
 - The model will now start looking for the real thumbail.
-  - If the thumbnail is already cached on disk, `_populate_thumbnai()` is
-    called very soon.
-  - If there isn't a thumbnail associated, `_populate_thumbnail()` will not
-    be called.
+  - If the thumbnail is already cached on disk, `_populate_thumbnail()` or `_populate_thumbnail_image()`
+    is called very soon.
+  - If there isn't a thumbnail associated, `_populate_thumbnail()` or 
+    `_populate_thumbnail_image()` will not be called.
   - If there isn't a thumbnail cached, the model will asynchronously download
-    the thumbnail from Shotgun and then (after some time) call `_populate_thumbnail()`.
+    the thumbnail from Shotgun and then (after some time) 
+    call `_populate_thumbnail()` or `_populate_thumbnail_image()`.
 
 This method will be called for standard thumbnails if the model has been 
 instantiated with the `download_thumbs` flag set to be true. It will be called for 
@@ -769,12 +773,14 @@ of the item, but this can be altered by subclassing this method.
 
 ```
 sg_model_obj._populate_thumbnail( item, field, path )
+sg_model_obj._populate_thumbnail_image( item, field, image, path )
 ```
 
 **Parameters & Return Value** 
 
 * `QStandardItem item` - QStandardItem which is associated with the given thumbnail
 * `string field` - The Shotgun field which the thumbnail is associated with.
+* `QImage image` - Image object containing the image data for the thumbnail stored in `path`.
 * `string path` - A path on disk to the thumbnail. This is a file in jpeg format.
 
         
