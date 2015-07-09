@@ -252,7 +252,7 @@ Constructor. This will create a model which can later be used to load
 and manage Shotgun data.
 
 ```
-ShotgunOverlayModel(parent, overlay_widget, download_thumbs=True, schema_generation=0)
+ShotgunOverlayModel(parent, overlay_widget, download_thumbs=True, schema_generation=0, bg_load_thumbs=False)
 ```
 
 **Constructor Parameters** 
@@ -264,6 +264,11 @@ ShotgunOverlayModel(parent, overlay_widget, download_thumbs=True, schema_generat
 * `int schema_generation` - Schema generation index. If you are changing the format of the data 
   you are retrieving from Shotgun, and therefore want to invalidate any cache files that may already exist
   in the system, you can increment this integer.
+* `bool bg_load_thumbs` - Background loading of thumbs. If set to True, the model will not only
+  asynchronously download thumbs from Shotgun, but also load them in from disk. This is usually
+  recommended behaviour as it takes a significant load off the main UI thread. If set to `False`, the
+  model will execute the client callback `_populate_thumbnail()`, if set to True, the model will
+  execute the client callback `_populate_thumbnail_image()`.
 
 ### _show_overlay_spinner()
 
@@ -421,7 +426,7 @@ Constructor. This will create a model which can later be used to load
 and manage Shotgun data.
 
 ```
-ShotgunOverlayModel(parent, download_thumbs=True, schema_generation=0)
+ShotgunOverlayModel(parent, download_thumbs=True, schema_generation=0, bg_load_thumbs=False)
 ```
 
 **Constructor Parameters** 
@@ -432,6 +437,12 @@ ShotgunOverlayModel(parent, download_thumbs=True, schema_generation=0)
 * `int schema_generation` - Schema generation index. If you are changing the format of the data 
   you are retrieving from Shotgun, and therefore want to invalidate any cache files that may already exist
   in the system, you can increment this integer.
+* `bool bg_load_thumbs` - Background loading of thumbs. If set to True, the model will not only
+  asynchronously download thumbs from Shotgun, but also load them in from disk. This is usually
+  recommended behaviour as it takes a significant load off the main UI thread. If set to `False`, the
+  model will execute the client callback `_populate_thumbnail()`, if set to True, the model will
+  execute the client callback `_populate_thumbnail_image()`.
+
 
 
 ### set_shotgun_connection()
