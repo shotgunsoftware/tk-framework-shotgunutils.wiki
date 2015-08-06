@@ -565,7 +565,7 @@ If you want to refresh the data contained in the model (which you typically
 want to!), call the `_refresh_data()` method.
 
 ```
-sg_model_obj._load_data( entity_type, filters, hierarchy, fields, fields, order=None, seed=None )
+sg_model_obj._load_data( entity_type, filters, hierarchy, fields, fields, order=None, seed=None, limit=None )
 ```
 
 **Parameters**
@@ -600,6 +600,11 @@ sg_model_obj._load_data( entity_type, filters, hierarchy, fields, fields, order=
                           shotgun query parameters. It may also depend on some external factors. In this case,
                           the cache seed should also be influenced by those parameters and you can pass
                           an external string via this parameter which will be added to the seed.
+
+* `int limit` - Limit the number of results returned from Shotgun. In conjunction with 
+  the `order` parameter, this can be used to effectively cap the data set that the model is 
+  handling, allowing a user to for example show the twenty most recent notes or similar.
+
 * **Returns:** True if a cached load was successful and the model was populated, False if not.
 
 
