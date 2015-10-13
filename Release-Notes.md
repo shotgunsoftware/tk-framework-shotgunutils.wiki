@@ -3,6 +3,11 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v2.5.0
+**2015-Oct-13**
+
+Converted documentation to use sphinx. Added a shotgun_globals module with access to shotgun schema and other site-global data.
+
 # v2.4.3
 **2015-Oct-05**
 
@@ -251,6 +256,8 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
+
+
 
 
 
