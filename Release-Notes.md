@@ -8,6 +8,12 @@ questions about a particular release, don't hesitate to contact our support team
 
 Improved cache handling for advanced use cases. 
 
+*Details*
+
+This improves how cache files are partitioned when using the `seed` query parameter and the `schema_generation` parameters are being used. The documentation around these parameters have also been improved. Cache files containing thumbnails and the ones without are also separated in order to allow non-thumbnail caches to be loaded in multi-threaded scenarios without getting QT pixmap warnings.
+
+
+
 # v2.5.0
 **2015-Oct-13**
 
