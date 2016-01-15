@@ -6,7 +6,7 @@ questions about a particular release, don't hesitate to contact our support team
 # v4.0.4
 **2016-Jan-15**
 
-ShotgunStandardItem now displays the entity type in its tooltip instead of on its label.
+ShotgunStandardItem now displays the entity's type in its tooltip instead of on its label.
 
 # v4.0.3
 **2015-Dec-15**
