@@ -3,6 +3,17 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v4.1.0
+**2016-Mar-22**
+
+Adds support for columns in the Shotgun data model.
+
+*Details:*
+
+In addition to column support, bug fixes related to Toolkit operating in a
+"site" context plus better handling of null thumbnails on entities are
+included.
+
 # v4.0.4
 **2016-Jan-15**
 
