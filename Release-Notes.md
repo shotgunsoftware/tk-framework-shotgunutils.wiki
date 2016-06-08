@@ -3,6 +3,16 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v4.2.3
+**2016-Jun-08**
+
+Fixes a bug with tooltip generation in the Shotgun Model
+
+*Details:*
+
+The Shotgun Model can now generate a tooltip for model items that reference a field with more than two period in their name, e.g. entity.Shot.sg_sequence.Sequence.sg_status_list.
+
+
 # v4.2.2
 **2016-Jun-08**
 
@@ -337,6 +347,8 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
+
+
 
 
 
