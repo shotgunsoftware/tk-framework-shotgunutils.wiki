@@ -3,6 +3,11 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v4.3.1
+**2016-Jun-14**
+
+Changes a log_warning into a log_debug to cut down on noisy output.
+
 # v4.3.0
 **2016-Jun-09**
 
