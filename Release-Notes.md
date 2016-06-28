@@ -3,6 +3,15 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v4.4.0
+**2016-Jun-27**
+
+Adds the ability to download attachments via the ShotgunDataRetriever.
+
+*Details:*
+
+In the same way that the data retriever can be used to asynchronously download thumbnail images, it can now be used to download data associated with Attachment entities in Shotgun.
+
 # v4.3.1
 **2016-Jun-14**
 
