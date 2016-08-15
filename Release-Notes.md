@@ -3,6 +3,11 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v4.4.5
+**2016-Aug-15**
+
+Ensures that cached schema and status data is loaded from disk when requesting that data from a project that isn't the active context.
+
 # v4.4.4
 **2016-Aug-08**
 
