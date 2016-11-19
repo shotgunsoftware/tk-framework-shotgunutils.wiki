@@ -3,6 +3,11 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v4.4.15
+**2016-Nov-19**
+
+All schema cache methods that accept entity type and field now handle bubble field notation
+
 # v4.4.14
 **2016-Nov-02**
 
@@ -440,6 +445,8 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
+
+
 
 
 
