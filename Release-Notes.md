@@ -8,6 +8,27 @@ questions about a particular release, don't hesitate to contact our support team
 
 **Note: This is a major revision bump to indicate a changed behavior.**
 
+As of v5, the `ShotgunModel` and `HierarchyModel` classes implements a new, optimized
+data backend to better handle large datasets. The models now load and save significantly
+faster and can handle orders of magnitude more data.
+
+When new shotgun data arrives, the model now correctly handles all update cases, so if an item 
+has been updated or deleted, the model is no longer cleared but instead updated. Any 
+selection that exists in associated views will be retained.
+
+The tradeoff in order to achieve this speed increase is that the data set is loaded into 
+memory in a deferred fashion. If you visualise a tree of tasks, grouped by step, shot,
+sequence and project, the data will be loaded as you click the expand icon in the UI. 
+Previously, the entire model was loaded at initialization. 
+
+This is a change in behaviour and means that certain operations will not work the same way
+in v5 as they did in v4 of the Shogun Model. One example is filtering using the 
+[QSortFilterProxyModel](http://doc.qt.io/qt-4.8/qsortfilterproxymodel.html), which assumes
+a model where everything is loaded. In order to achieve the same behaviour with ShotgunModel v5,
+the entire model needs to be loaded prior to filtering. This can be achieved via the helper method
+[ShotgunModel.ensure_data_is_loaded](http://developer.shotgunsoftware.com/tk-framework-shotgunutils/shotgun_model.html#shotgun_model.ShotgunModel.ensure_data_is_loaded)
+
+
 
 
 <hr>
