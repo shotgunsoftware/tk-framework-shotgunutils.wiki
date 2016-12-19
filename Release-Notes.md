@@ -6,7 +6,9 @@ questions about a particular release, don't hesitate to contact our support team
 # v5.0.0
 **2016-Dec-19**
 
-This is a 
+**Note: This is a major revision bump to indicate a changed behavior.**
+
+
 
 <hr>
 
