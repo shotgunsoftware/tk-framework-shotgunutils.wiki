@@ -6,6 +6,8 @@ questions about a particular release, don't hesitate to contact our support team
 # v5.0.1
 **2016-Dec-19**
 
+Optimization and deferred loading.
+
 **Note: This is a major revision bump to indicate a changed behavior.**
 
 As of v5, the `ShotgunModel` and `HierarchyModel` classes implement a new, optimized
