@@ -18,7 +18,7 @@ sequence and project, the data will be loaded as you click the expand icon in th
 Previously, the entire model was loaded at initialization. 
 
 This is a change in behaviour and means that certain operations will not work the same way
-in v5 as they did in v4 of the Shogun Model. One example is filtering using the 
+in v5 as they did in v4 of the Shotgun Model. One example is filtering using the 
 [QSortFilterProxyModel](http://doc.qt.io/qt-4.8/qsortfilterproxymodel.html), which assumes
 a model where everything is loaded. In order to achieve the same behaviour with ShotgunModel v5,
 the entire model needs to be loaded prior to filtering. This can be achieved via the helper method
