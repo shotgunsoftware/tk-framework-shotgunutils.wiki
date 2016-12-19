@@ -8,7 +8,7 @@ questions about a particular release, don't hesitate to contact our support team
 
 **Note: This is a major revision bump to indicate a changed behavior.**
 
-As of v5, the `ShotgunModel` and `HierarchyModel` classes implements a new, optimized
+As of v5, the `ShotgunModel` and `HierarchyModel` classes implement a new, optimized
 data backend to better handle large datasets. The models now load and save significantly
 faster and can handle orders of magnitude more data.
 
