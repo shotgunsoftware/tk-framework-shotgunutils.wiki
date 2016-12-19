@@ -12,10 +12,6 @@ As of v5, the `ShotgunModel` and `HierarchyModel` classes implement a new, optim
 data backend to better handle large datasets. The models now load and save significantly
 faster and can handle orders of magnitude more data.
 
-When new shotgun data arrives, the model now correctly handles all update cases, so if an item 
-has been updated or deleted, the model is no longer cleared but instead updated. Any 
-selection that exists in associated views will be retained.
-
 The tradeoff in order to achieve this speed increase is that the data set is loaded into 
 memory in a deferred fashion. If you visualise a tree of tasks, grouped by step, shot,
 sequence and project, the data will be loaded as you click the expand icon in the UI. 
@@ -28,8 +24,11 @@ a model where everything is loaded. In order to achieve the same behaviour with 
 the entire model needs to be loaded prior to filtering. This can be achieved via the helper method
 [ShotgunModel.ensure_data_is_loaded](http://developer.shotgunsoftware.com/tk-framework-shotgunutils/shotgun_model.html#shotgun_model.ShotgunModel.ensure_data_is_loaded)
 
-
-
+In addition, the model has been updated to correctly retain state when data is updated 
+or deleted. Previously, these operations would force a model reset. Now, when new shotgun 
+data arrives, the model correctly handles all update cases, so if an item 
+has been updated or deleted, the model is no longer cleared but instead updated. Any 
+selection that exists in associated views will be retained.
 
 <hr>
 
