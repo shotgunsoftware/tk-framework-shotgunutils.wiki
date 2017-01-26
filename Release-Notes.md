@@ -3,6 +3,20 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v5.1.0
+**2017-Jan-26**
+
+Added ShotgunDataRetriever methods to download entity thumbnail source files
+
+*Details:*
+
+- Added `ShotgunDataRetriever.download_thumbnail_source(entity_type, entity_id, bundle)` and `Shotgun
+DataRetriever.request_thumbnail_source(entity_type, entity_id)` methods that retrieve the original file uploaded as an entity thumbnail. 
+  - If the source file has already been cached, a path to it will be returned instantly. Otherwise, it will be downloaded from Shotgun and placed in the standard cache location on disk. 
+  - The full path to the downloaded file is returned.
+
+- Updated all download calls to use the newly introduced `use_url_extension` parameter of `sgtk.util.download_url()` which derives the filetype extension for the cache file from the resolved url, instead of hard-coding it to ".jpeg". If the `use_url_extension` functionality is not available, the previous behavior of using ".jpeg" for all cache files will be envoked.
+
 # v5.0.1
 **2016-Dec-19**
 
@@ -491,7 +505,6 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
-
 
 
 
