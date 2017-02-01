@@ -3,6 +3,11 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v5.1.1
+**2017-Feb-01**
+
+Properly retrieve the application palette for both Qt 4 and Qt 5 when initializing the Hierarchy model.
+
 # v5.1.0
 **2017-Jan-26**
 
@@ -505,6 +510,8 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
+
+
 
 
 
