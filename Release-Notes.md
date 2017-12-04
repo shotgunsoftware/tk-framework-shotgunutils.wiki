@@ -3,6 +3,16 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+
+# v5.2.4
+**2017-Dec-04**
+
+Ability to cache thumbnails and Shotgun queries at the site level.
+
+*Details*
+
+Thumbnails and Shotgun queries are now cached at the site level, instead of being cached per projet, pipeline configuration and plugin id, if the version of tk-core being used supports it.
+
 # v5.2.3
 **2017-Sept-21**
 
