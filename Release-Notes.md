@@ -3,6 +3,16 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+
+# v5.3.0
+**2018-Jan-18**
+
+Fix for `ShotgunModel` only adding items for new Shotgun records.
+
+*Details*
+
+Fix for a bug where, in some circumstances, only the new records added in Shotgun since the previous launch of an app using a `ShotgunModel` would be added to the model and appear in tree views. This fix improves performances as well by not automatically adding all new Shotgun data in the model when it is refreshed, but by doing it only for the expanded items in a tree view.
+
 # v5.3.0
 **2018-Jan-18**
 
