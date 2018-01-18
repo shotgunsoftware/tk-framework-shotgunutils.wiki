@@ -3,6 +3,14 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v5.2.5
+**2018-Jan-18**
+
+Clean up of old cached data.
+
+*Details*
+
+The framework now performs a cached data clean up when it is loaded, only for the `sg`, `sg_nav` and `thumbs` cached folders. Files which have not been modified or accessed in the last 60 days are removed to prevent the cache to grow indefinitely.
 
 # v5.2.4
 **2017-Dec-04**
