@@ -4,6 +4,15 @@ bugs we have fixed, features we have added and things that may have changed. If 
 questions about a particular release, don't hesitate to contact our support team!
 
 
+# v5.3.2
+**2018-Feb-02**
+
+Fix for clean up of old cached data.
+
+*Details*
+
+This release fixes a deadlock problem which was introduced in v5.3.0 with the new data cleanup.
+
 # v5.3.1
 **2018-Jan-18**
 
