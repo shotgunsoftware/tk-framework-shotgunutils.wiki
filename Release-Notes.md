@@ -3,6 +3,14 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v5.3.3
+**2018-Feb-07**
+
+Fix for clean up of old cached data and old tk-core releases.
+
+*Details*
+
+Fix a problem with tk-core releases older than v0.18.119 which would cause the clean up to fail.
 
 # v5.3.2
 **2018-Feb-02**
