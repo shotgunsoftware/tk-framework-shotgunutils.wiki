@@ -3,6 +3,11 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v5.4.1
+**2018-Feb-27**
+
+Fixes high CPU usage under CentOS 7 when using PySide2.
+
 # v5.3.5
 **2018-Feb-26**
 
@@ -625,6 +630,8 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
+
+
 
 
 
