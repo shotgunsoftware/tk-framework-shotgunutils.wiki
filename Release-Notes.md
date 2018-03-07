@@ -3,6 +3,15 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v5.4.0.ECONF4
+**2018-Feb-22**
+
+External config draft release.
+
+*Details*
+
+Draft release of new external config module. For testing purposes only.
+
 # v5.4.1
 **2018-Feb-27**
 
@@ -12,16 +21,6 @@ Fixes high CPU usage under CentOS 7 when using PySide2.
 **2018-Feb-26**
 
 Fixed a problem which could lead to crashes when deleting items from a Shotgun model.
-
-# v5.4.0.ECONF3
-**2018-Feb-22**
-
-External config draft release 2.
-
-*Details*
-
-Draft release of new external config module. For testing purposes only.
-
 
 # v5.3.4
 **2018-Feb-08**
