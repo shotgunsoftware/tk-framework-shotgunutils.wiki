@@ -3,6 +3,16 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v5.4.2
+**2018-Mar-22**
+
+Fixes data_refreshed signal bug
+
+*Details:*
+
+Fixes an issue where the data_refreshed signal was always returning a True flag, thereby indicating that data had changed, effectively meaning we were generating many false positives.
+
+
 # v5.4.0.ECONF4
 **2018-Feb-22**
 
@@ -629,6 +639,8 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
+
+
 
 
 
