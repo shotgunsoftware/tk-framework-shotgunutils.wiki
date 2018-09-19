@@ -3,6 +3,14 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v5.4.0.ECONF12
+
+External config draft release.
+
+*Details*
+
+Draft release of new external config module. For testing purposes only.
+
 # v5.4.5
 **2018-Jun-18**
 
@@ -651,7 +659,6 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
-
 
 
 
