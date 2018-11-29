@@ -3,6 +3,15 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v5.5.0
+**2018-Nov-28**
+
+Adds the external configuration management API.
+
+*Details:*
+
+This module contains classes and methods for doing inspection of external environments. The typical scenario when this is helpful is if you are creating an environment with mixed contexts - for example a Shotgun ‘My Tasks’ tool which lists different items from different projects and presents a list of available commands, apps or similar for each one of them. Building this would require Toolkit to load up the different configurations for each task and introspect them.
+
 # v5.4.0.ECONF15
 External config draft release.
 
@@ -681,7 +690,6 @@ Minor tweaks to default values formatting.
 
 # v1.0.0
 First version of public interface.
-
 
 
 
