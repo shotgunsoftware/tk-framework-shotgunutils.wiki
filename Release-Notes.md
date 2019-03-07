@@ -12,36 +12,6 @@ Adds the external configuration management API.
 
 This module contains classes and methods for doing inspection of external environments. The typical scenario when this is helpful is if you are creating an environment with mixed contexts - for example a Shotgun ‘My Tasks’ tool which lists different items from different projects and presents a list of available commands, apps or similar for each one of them. Building this would require Toolkit to load up the different configurations for each task and introspect them.
 
-# v5.4.0.ECONF15
-External config draft release.
-
-*Details:*
-
-Draft release of new external config module. For testing purposes only.
-
-# v5.4.0.ECONF14
-External config draft release.
-
-*Details:*
-
-Draft release of new external config module. For testing purposes only.
-
-# v5.4.0.ECONF13
-
-External config draft release.
-
-*Details:*
-
-Draft release of new external config module. For testing purposes only.
-
-# v5.4.0.ECONF12
-
-External config draft release.
-
-*Details*
-
-Draft release of new external config module. For testing purposes only.
-
 # v5.4.5
 **2018-Jun-18**
 
