@@ -26,14 +26,6 @@ During the hard refresh of a ShotgunQueryModel, the data handler's cache would b
 
 Fixes bug with task manager allocation for hierarchy widgets.
 
-# v5.4.0.ECONF11
-
-External config draft release.
-
-*Details*
-
-Draft release of new external config module. For testing purposes only.
-
 # v5.4.2
 **2018-Mar-22**
 
