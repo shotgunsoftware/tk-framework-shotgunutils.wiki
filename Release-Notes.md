@@ -200,21 +200,6 @@ selection that exists in associated views will be retained.
 
 <hr>
 
-# v4.5.2
-**2016-Dec-14**
-
-Bug fixes around performance improvements
-
-# v4.5.1
-**2016-Nov-30**
-
-Minor tweaks and bug fixes 
-
-# v4.5.0
-**2016-Nov-24**
-
-Optimizations, refactor and deferred loading.
-
 # v4.4.15
 **2016-Nov-19**
 
