@@ -6,7 +6,7 @@ questions about a particular release, don't hesitate to contact our support team
 # v5.6.2
 **2019-Nov-28**
 
-ExternalConfig objects can now be invalidated when the cached data becomes out of date.
+ExternalConfig objects will now be invalidated when the cached data becomes out of date.
 
 
 # v5.6.1
