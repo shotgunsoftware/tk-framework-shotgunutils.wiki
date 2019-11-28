@@ -6,8 +6,11 @@ questions about a particular release, don't hesitate to contact our support team
 # v5.6.2
 **2019-Nov-28**
 
-ExternalConfig objects will now be invalidated when the cached data becomes out of date.
+ExternalCommand objects can now be updated or invalidated when the cached data becomes out of date.
 
+*Details:*
+
+A Toolkit application location and the Python interpreter can change over the scope of a project. It is now possible to update the Python interpreter to be invoked with a command or invalidate a command whose icon cannot be retrieved anymore.
 
 # v5.6.1
 **2019-Mar-07**
