@@ -3,8 +3,13 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v5.7.3
+**2020-Feb-12**
+
+Fixes an issue where the background task manager couldn't sort thread priorities in Python 3.
+
 # v5.7.2
-**2020-Fev-3**
+**2020-Feb-3**
 
 Fixes a backwards compatibility issue when launching an action from Shotgun Create on a project that uses a core older than v0.19.0.
 
