@@ -3,10 +3,16 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v5.7.5
+**2020-Jun-23**
+
+Improve the config caching mechanism.
+
 # v5.7.4
 **2020-May-13**
 
 Fixes an issue where the external config loader couldn't run correctly in Python 3.
+
 # v5.7.3
 **2020-Feb-12**
 
