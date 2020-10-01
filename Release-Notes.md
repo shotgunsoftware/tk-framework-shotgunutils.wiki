@@ -6,7 +6,7 @@ questions about a particular release, don't hesitate to contact our support team
 # v5.7.7
 **2020-Oct-5**
 
-Fixes a crash on exit in VRED.
+Fixes an issue where VRED would freeze on exit.
 
 # v5.7.6
 **2020-Jul-27**
