@@ -3,6 +3,11 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v5.7.8
+**2020-Nov-6**
+
+Fixes an issue with actions caching in Shotgun Create.
+
 # v5.7.7
 **2020-Oct-5**
 
