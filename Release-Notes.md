@@ -3,6 +3,10 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v5.7.9
+**2020-Dec-8**
+
+Switches from using the support email alias to pointing to the support site
 
 # v5.7.8
 **2020-Nov-6**
