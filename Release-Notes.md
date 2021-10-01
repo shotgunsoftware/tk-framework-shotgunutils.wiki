@@ -4,9 +4,9 @@ bugs we have fixed, features we have added and things that may have changed. If 
 questions about a particular release, don't hesitate to contact our support team!
 
 # v5.8.2
-**2021-Oct-1**
+**2021-Oct-01**
 
-Add class method `is_valid_entity_type` to `CachedShotgunSchema` to check if an entity type is in the schema.
+Add a method to check if an entity type is in the schema.
 
 # v5.8.1
 **2021-Sep-16**
