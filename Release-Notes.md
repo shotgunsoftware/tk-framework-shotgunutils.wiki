@@ -3,6 +3,11 @@ changes we did for each release. We try to be as detailed as possible and includ
 bugs we have fixed, features we have added and things that may have changed. If you have
 questions about a particular release, don't hesitate to contact our support team!
 
+# v5.8.6
+**2023-May-18**
+
+Fix user settings to handle QByteArray values. Formalize the deprecation of Python 2.6 support in toolkit.
+
 # v5.8.5
 **2022-Mar-28**
 
