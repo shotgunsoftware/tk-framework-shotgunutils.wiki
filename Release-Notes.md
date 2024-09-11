@@ -6,7 +6,8 @@ questions about a particular release, don't hesitate to contact our support team
 # v5.10.1
 **2024-Sep-9**
 
-Drop Python 2 compatibility - part 1 & New Qt UI resource process
+Drop Python 2 compatibility - part 1
+New Qt UI resource process
 
 # v5.10.0
 **2024-Jun-20**
